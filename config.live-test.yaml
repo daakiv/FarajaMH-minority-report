@@ -157,10 +157,11 @@ exports:
     skos: http://www.w3.org/2004/02/skos/core#
     semapv: https://w3id.org/semapv/vocab/
 dictionary:
-  path: pilot/workshop-dummy/dictionary.json
-  # Master workbook: synced at the start of every new expression (edits read in, reviewed new expressions
-  # written back as "System proposal" rows). Backups go to work/workbook-backups before each write.
-  workbook: outputs/workshop-dummy/FarajaMH_Workshop_master_Pack.xlsx
+  path: pilot/lexicon/dictionary.json
+  # Master lexicon workbook (built from the staff's Lexicon 1-n sheets by tools/build_lexicon_master.py): synced
+  # at the start of every new expression (edits read in, reviewed new expressions written back as
+  # "System proposal" rows). Backups go to work/workbook-backups before each write.
+  workbook: outputs/lexicon/FarajaMH_Lexicon_master.xlsx
 
 retrieval:
   ranking:

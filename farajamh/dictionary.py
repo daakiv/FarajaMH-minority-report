@@ -19,14 +19,18 @@ def evidence(cfg, source):
     expression=source.get('expression_span',{}).get('text',source['original_text'])
     tokens = features(expression)
     matches = []
+    query = expression.strip().casefold()
     for entry in library['entries']:
-        if entry.get('status') == 'Rejected':
-            continue  # rejected by the team in the master workbook
+        if entry.get('status') in ('Rejected', 'Withdrawn') or entry.get('reviewer_decision') in ('Reject', 'Withdraw'):
+            continue  # rejected or withdrawn by the team in the master workbook
         words = features(entry['expression'])
         shared = sorted(tokens & words)
-        exact = expression.strip().casefold() == entry['expression'].strip().casefold()
-        if exact or len(shared) >= 2:
-            matches.append({**entry,'matched_words':shared,'match_type':'exact expression' if exact else 'multiple normalized features; not verified equivalence'})
+        exact = query == entry['expression'].strip().casefold()
+        # Workshop rows often record alternatives as "sina raha / sina amani"; each one counts as the expression.
+        variant = not exact and '/' in entry['expression'] and query in {v.strip().casefold() for v in entry['expression'].split('/')}
+        if exact or variant or len(shared) >= 2:
+            matches.append({**entry,'matched_words':shared,'match_type':'exact expression' if exact
+                            else 'exact match to one recorded alternative' if variant else 'multiple normalized features; not verified equivalence'})
     return {'state':'CANDIDATES' if matches else 'NO_MATCH','version':library['version'],
         'matching_version':'phrase-features-2', 'query_expression':expression, 'sha256':file_hash(path),'synthetic':library.get('synthetic'),
         'curator_approved':library.get('curator_approved',False),'entries':matches,

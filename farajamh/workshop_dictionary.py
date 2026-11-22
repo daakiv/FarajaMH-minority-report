@@ -1,6 +1,8 @@
-"""Two-way sync between the master workshop workbook and the review app's dictionary JSON.
+"""Two-way sync between the master lexicon workbook and the review app's dictionary JSON.
 
-The team keeps the dictionary in the master workbook ("Dummy dictionary" sheet). At the start of every new
+The team keeps the lexicon in the master workbook ("Lexicon" sheet). It has the same columns as the staff's
+Lexicon 1-n sheets plus a Source column that says where each row came from: one of the workshops (Kisumu,
+Morogoro, Naivasha...) or "System proposal" for an expression reviewed in this app. At the start of every new
 expression the app:
   1. adds, as "System proposal" rows, reviewed local concepts that are not in the workbook yet; and
   2. rebuilds the dictionary JSON from the workbook when the workbook has changed.
@@ -9,10 +11,10 @@ A local concept becomes a proposal only when it is the latest version, approved 
 meaning decision, is not simulated, its case is not flagged test/withdrawn, and its expression is not already
 in the workbook. The sync also runs in the background right after a local concept is saved or a case is
 flagged. When a concept stops qualifying (reuse unticked, case flagged, meaning reopened) its row is
-removed, but only while its Status is still Proposed; a row the team has marked Validated or Rejected stays.
-The app never edits Status, meaning or From case typed by the team. Every write is preceded by a dated
+removed, but only while its Review status is still "Needs review"; once the team has set any other status the
+row is theirs and stays. The app never edits a row typed by the team. Every write is preceded by a dated
 backup and skipped while Excel has the workbook open. A row the team deletes is added again on the next
-sync, so reject a row (Status: Rejected) rather than deleting it.
+sync, so set Review status to Withdrawn rather than deleting it.
 """
 import fcntl
 import hashlib
@@ -28,16 +30,37 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import openpyxl
+from openpyxl.utils import get_column_letter
 
 from .common import CATEGORY_FAMILIES, resolve
 
-SHEET = "Dummy dictionary"
-COLUMNS = {"Entry ID": "id", "Expression": "expression", "Invented meaning": "meaning", "Family": "family",
-           "Workbook code": "category_code", "Context limits (invented)": "context_limits", "Wording source": "source",
-           "Approval status": "approval_status", "Workshop DAP category": "workshop_dap",
-           "Origin": "origin", "Status": "status", "From case": "from_case"}
-ORIGINS = {"Workshop Proposal", "Test wording", "System proposal"}
-STATUSES = {"Proposed", "Validated", "Rejected"}
+SHEET = "Lexicon"
+ID_HEADER = "Idiom ID"
+# Workbook header -> key. Same order as the staff's Lexicon sheets, with Source added after Idiom ID.
+COLUMNS = {"Idiom ID": "id", "Source": "origin", "Session ID": "session", "Country": "country",
+           "Workshop type": "workshop_type", "Room / group": "room", "DAP condition as recorded": "workshop_dap",
+           "Expression (verbatim)": "expression", "Language / register": "language", "English gloss": "meaning",
+           "Gloss origin": "gloss_origin", "Family as recorded": "family_recorded", "Proposed family code": "family_code",
+           "Primary construct ID": "primary_construct", "Secondary construct ID": "secondary_construct",
+           "Confidence (H/M/L)": "confidence", "Kiswahili / Sheng idiom (Y/N)": "kiswahili_idiom",
+           "Severity (annotate)": "severity", "Causal use? (annotate)": "causal_use",
+           "Reviewer decision (annotate)": "reviewer_decision", "Mapping note / reason": "note",
+           "Review status": "status", "Source reference": "source_reference", "Normalised key (auto)": None}
+SYSTEM = "System proposal"
+# Where a row came from. Place names still to confirm are marked so; rename them here and in the workbook together.
+SOURCES = ["Kenya, Kisumu (clinician workshop)", "Tanzania, Morogoro (clinician workshop)",
+           "Kenya, CHP workshop (place to confirm)", "Kenya, Naivasha (PLE workshop)",
+           "Tanzania, PLE workshop (place to confirm)", SYSTEM]
+STATUSES = ["Draft", "Needs review", "Reviewed", "Final", "Withdrawn"]
+NEW_PROPOSAL_STATUS = "Needs review"  # the only status the app sets, and the only one it will remove
+# Family code -> (idiom family, workshop template code used by the app). From Seed register 0.
+FAMILY_CODES = {"F01": ("Cognitive: Thinking too much", "C"), "F02": ("Sadness, grief, hopelessness", "E"),
+                "F03": ("Heart-centred", "E"), "F04": ("Fear, worry, shock, trauma", "E"),
+                "F05": ("Head, brain, somatic heat", "S"), "F06": ("Spirit, ancestral, witchcraft", "Sp"),
+                "F07": ("Madness, severe disturbance", "Cl"), "F08": ("Context-specific", "Cs"),
+                "F09": ("Other bodily", "Ob"), "F10": ("Risk/safety", "R")}
+APP_CODE_TO_FAMILY = {"C": "F01", "E": "F02", "S": "F05", "Sp": "F06", "Cl": "F07", "Cs": "F08", "Ob": "F09"}
+LANGUAGE_NAMES = {"sw": "Kiswahili", "en": "English"}
 BACKUPS_KEPT = 30
 _thread_lock = threading.Lock()
 
@@ -50,15 +73,25 @@ def normal(text):
     return " ".join(re.findall(r"\w+", str(text or "").casefold()))
 
 
+def variants(expression):
+    """The whole expression plus each "/"-separated alternative the workshop recorded ("sina raha / sina amani")."""
+    parts = [expression] + (str(expression).split("/") if "/" in str(expression or "") else [])
+    return [p.strip() for p in parts if p and p.strip()]
+
+
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def _header(rows):
     for index, row in enumerate(rows):
-        if row and row[0] == "Entry ID":
+        if row and row[0] == ID_HEADER:
             return index
-    raise SyncError(f"{SHEET} sheet has no 'Entry ID' header row")
+    raise SyncError(f"{SHEET} sheet has no '{ID_HEADER}' header row")
+
+
+def key_formula(column_letter, row):
+    return f'=IF({column_letter}{row}="","",LOWER(TRIM({column_letter}{row})))'
 
 
 def read_workbook(path):
@@ -72,7 +105,7 @@ def read_workbook(path):
     rows = list(book[SHEET].iter_rows(values_only=True))
     header = _header(rows)
     names = [COLUMNS.get(str(c).strip()) if c else None for c in rows[header]]
-    missing = [title for title, key in COLUMNS.items() if key not in names]
+    missing = [title for title, key in COLUMNS.items() if key and key not in names]
     if missing:
         raise SyncError(f"{SHEET} sheet is missing columns: {missing}")
     entries, problems = [], []
@@ -80,28 +113,31 @@ def read_workbook(path):
         if not (row and isinstance(row[0], str) and row[0].strip()):
             continue
         cell = {n: (v.strip() if isinstance(v, str) else v) for n, v in zip(names, row) if n}
-        if cell["approval_status"] != "SIMULATED_NOT_APPROVED":
-            problems.append(f"{cell['id']}: Approval status must be SIMULATED_NOT_APPROVED in the dummy dictionary")
-        if cell["origin"] not in ORIGINS:
-            problems.append(f"{cell['id']}: Origin must be one of {sorted(ORIGINS)}, not {cell['origin']!r}")
+        if cell["origin"] not in SOURCES:
+            problems.append(f"{cell['id']}: Source must be one of {SOURCES}, not {cell['origin']!r}")
         if cell["status"] not in STATUSES:
-            problems.append(f"{cell['id']}: Status must be one of {sorted(STATUSES)}, not {cell['status']!r}")
-        if not cell["from_case"]:
-            problems.append(f"{cell['id']}: From case is empty (workshop town or case ID)")
-        entries.append({"id": cell["id"], "expression": cell["expression"], "meaning": cell["meaning"],
-                        "family": cell["family"], "category_code": cell["category_code"], "context_limits": cell["context_limits"],
-                        "source": cell["source"], "workshop_dap": cell["workshop_dap"], "origin": cell["origin"],
-                        "status": cell["status"], "from_case": cell["from_case"], "synthetic": True,
-                        "approval_status": cell["approval_status"], "external_mapping": None})
+            problems.append(f"{cell['id']}: Review status must be one of {STATUSES}, not {cell['status']!r}")
+        if not cell["expression"]:
+            problems.append(f"{cell['id']}: Expression (verbatim) is empty")
+        family, code = FAMILY_CODES.get(cell["family_code"] or "", (cell["family_recorded"] or "Not assigned", "undetermined"))
+        constructs = ", ".join(c for c in (cell["primary_construct"], cell["secondary_construct"]) if c)
+        entries.append({"id": cell["id"], "expression": cell["expression"], "meaning": cell["meaning"] or "(no English gloss recorded)",
+                        "family": family, "family_code": cell["family_code"], "category_code": code,
+                        "constructs": constructs, "confidence": cell["confidence"], "context_limits": cell["note"],
+                        "source": " · ".join(str(x) for x in (cell["session"], cell["room"]) if x) or cell["origin"],
+                        "workshop_dap": cell["workshop_dap"], "origin": cell["origin"], "status": cell["status"],
+                        "reviewer_decision": cell["reviewer_decision"], "from_case": cell["source_reference"],
+                        "country": cell["country"], "language": cell["language"], "synthetic": cell["origin"] == SYSTEM,
+                        "approval_status": cell["status"], "external_mapping": None})
     ids = [e["id"] for e in entries]
-    problems += [f"{i}: duplicate Entry ID" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    problems += [f"{i}: duplicate Idiom ID" for i in sorted({i for i in ids if ids.count(i) > 1})]
     if problems:
-        raise SyncError("Workbook rows to fix: " + "; ".join(problems))
+        raise SyncError("Workbook rows to fix: " + "; ".join(problems[:20]) + (f"; and {len(problems) - 20} more" if len(problems) > 20 else ""))
     return entries
 
 
 def review_rows(app):
-    """Return (rows for concepts that qualify, {entry ID: reason} for this database's concepts that no longer do).
+    """Return (rows for concepts that qualify, {Idiom ID: reason} for this database's concepts that no longer do).
 
     A concept qualifies when it is the latest version, approved for reuse, still matches its meaning decision,
     and its case is not flagged test/withdrawn. Simulated and fixture-mode concepts are never considered.
@@ -128,18 +164,23 @@ def review_rows(app):
             continue
         notes = sense.get("review_annotations") or {}
         code = notes.get("family_code") or "undetermined"
-        family = CATEGORY_FAMILIES.get(code, [code.replace("_", " ")])[0]
-        rows.append({"Entry ID": entry_id,
-                     "Expression": sense["source_label"].strip(),
-                     "Invented meaning": (sense.get("meaning") or {}).get("meaning") or sense.get("english_gloss"),
-                     "Family": family, "Workbook code": code,
-                     "Context limits (invented)": sense.get("cultural_applicability"),
-                     "Wording source": f"Reviewed in the app: concept {sense['id']} v{sense['version']}, by {sense['curator']['id']} on {sense['created_at'][:10]}",
-                     "Approval status": "SIMULATED_NOT_APPROVED",
-                     "Workshop DAP category": ", ".join(notes.get("dap_categories") or []) or "Not recorded",
-                     "Origin": "System proposal", "Status": "Proposed", "From case": uid})
+        family_code = APP_CODE_TO_FAMILY.get(code)
+        language = (case.get("source") or {}).get("language")
+        limits = sense.get("cultural_applicability")
+        rows.append({"Idiom ID": entry_id, "Source": SYSTEM, "Session ID": "SYSTEM", "Room / group": "Review app",
+                     "DAP condition as recorded": ", ".join(notes.get("dap_categories") or []) or "Not recorded",
+                     "Expression (verbatim)": sense["source_label"].strip(),
+                     "Language / register": LANGUAGE_NAMES.get(language, language),
+                     "English gloss": (sense.get("meaning") or {}).get("meaning") or sense.get("english_gloss"),
+                     "Gloss origin": "Review app",
+                     "Family as recorded": CATEGORY_FAMILIES.get(code, [code.replace("_", " ")])[0],
+                     "Proposed family code": family_code,
+                     "Kiswahili / Sheng idiom (Y/N)": "Y" if language == "sw" else "N",
+                     "Mapping note / reason": f"Reviewed in the app: concept {sense['id']} v{sense['version']}, by {sense['curator']['id']} on {sense['created_at'][:10]}"
+                                              + (f". Context limits: {limits}" if limits else ""),
+                     "Review status": NEW_PROPOSAL_STATUS, "Source reference": uid})
     for row in rows:
-        withdrawn.pop(row["Entry ID"], None)  # another current concept still backs this entry
+        withdrawn.pop(row["Idiom ID"], None)  # another current concept still backs this entry
     return rows, withdrawn
 
 
@@ -150,11 +191,11 @@ def proposals(app):
 
 def missing_proposals(app, entries, rows=None):
     known_ids = {e["id"] for e in entries}
-    known_expressions = {normal(e["expression"]) for e in entries}
+    known_expressions = {normal(v) for e in entries for v in variants(e["expression"])}
     out, seen = [], set()
     for row in proposals(app) if rows is None else rows:
-        key = normal(row["Expression"])
-        if row["Entry ID"] in known_ids or key in known_expressions or key in seen:
+        key = normal(row["Expression (verbatim)"])
+        if row["Idiom ID"] in known_ids or key in known_expressions or key in seen:
             continue
         seen.add(key)
         out.append(row)
@@ -167,7 +208,7 @@ def excel_open(path):
 
 
 def edit_rows(path, rows, remove_ids, backup_dir):
-    """Backup, remove the listed Entry IDs, append rows with the last data row's styling; atomic replace."""
+    """Backup, remove the listed Idiom IDs, append rows with the last data row's styling; atomic replace."""
     path = Path(path)
     backup_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -176,15 +217,21 @@ def edit_rows(path, rows, remove_ids, backup_dir):
         old.unlink()
     book = openpyxl.load_workbook(path)
     sheet = book[SHEET]
-    header = next(r for r in range(1, sheet.max_row + 1) if sheet.cell(r, 1).value == "Entry ID")
+    header = next(r for r in range(1, sheet.max_row + 1) if sheet.cell(r, 1).value == ID_HEADER)
     columns = {sheet.cell(header, c).value: c for c in range(1, sheet.max_column + 1) if sheet.cell(header, c).value}
     for r in sorted((r for r in range(header + 1, sheet.max_row + 1) if sheet.cell(r, 1).value in set(remove_ids)), reverse=True):
         sheet.delete_rows(r)
     last = max(r for r in range(header, sheet.max_row + 1) if sheet.cell(r, 1).value)
     for offset, row in enumerate(rows, start=1):
-        for title, value in row.items():
-            cell = sheet.cell(last + offset, columns[title], value)
-            cell._style = copy(sheet.cell(last, columns[title])._style)
+        for title, column in columns.items():
+            cell = sheet.cell(last + offset, column, row.get(title))
+            cell._style = copy(sheet.cell(last, column)._style)
+    # Deleting rows does not move formulas, so every normalised key is rewritten against its own row.
+    if "Normalised key (auto)" in columns:
+        expression = get_column_letter(columns["Expression (verbatim)"])
+        for r in range(header + 1, last + len(rows) + 1):
+            if sheet.cell(r, 1).value:
+                sheet.cell(r, columns["Normalised key (auto)"], key_formula(expression, r))
     handle, temp = tempfile.mkstemp(prefix="~$sync-", suffix=path.suffix, dir=path.parent)
     os.close(handle)
     try:
@@ -197,7 +244,8 @@ def edit_rows(path, rows, remove_ids, backup_dir):
 
 def write_json(path, entries, workbook, workbook_sha):
     version = "master-" + workbook_sha[:10]
-    body = {"version": version, "synthetic": True, "curator_approved": False, "source_workbook": Path(workbook).name,
+    body = {"version": version, "synthetic": False, "curator_approved": False, "source_workbook": Path(workbook).name,
+            "sources": {name: sum(e["origin"] == name for e in entries) for name in SOURCES},
             "source_sha256": workbook_sha, "synced_at": datetime.now(timezone.utc).isoformat(),
             "entries": [{**e, "version": version} for e in entries]}
     handle, temp = tempfile.mkstemp(prefix=".dictionary-", suffix=".json", dir=Path(path).parent)
@@ -241,12 +289,12 @@ def sync(cfg, app=None, write=True):
             return report
         rows, withdrawn = review_rows(app) if app else ([], {})
         new = missing_proposals(app, entries, rows) if app else []
-        # A proposal whose concept stopped qualifying is removed while still Proposed; once the team has set
-        # Validated or Rejected the row is theirs and stays.
-        system = [e for e in entries if e["origin"] == "System proposal" and e["id"] in withdrawn]
-        remove = [e for e in system if e["status"] == "Proposed"]
-        report["left_in_place"] = [f"{e['id']} ({withdrawn[e['id']]}, but Status is {e['status']}, so the team's row stays)" for e in system if e["status"] != "Proposed"]
-        report["proposals_pending"] = [r["Entry ID"] for r in new]
+        # A proposal whose concept stopped qualifying is removed while still "Needs review"; once the team has
+        # set any other status the row is theirs and stays.
+        system = [e for e in entries if e["origin"] == SYSTEM and e["id"] in withdrawn]
+        remove = [e for e in system if e["status"] == NEW_PROPOSAL_STATUS]
+        report["left_in_place"] = [f"{e['id']} ({withdrawn[e['id']]}, but Review status is {e['status']}, so the team's row stays)" for e in system if e["status"] != NEW_PROPOSAL_STATUS]
+        report["proposals_pending"] = [r["Idiom ID"] for r in new]
         report["removals_pending"] = [e["id"] for e in remove]
         report["proposals_removed"] = []
         if (new or remove) and write:
@@ -254,7 +302,7 @@ def sync(cfg, app=None, write=True):
                 report["warnings"].append(f"{len(new)} proposal(s) to add and {len(remove)} to remove not written: the workbook is open in Excel. They will be applied at the next sync.")
             else:
                 edit_rows(workbook, new, [e["id"] for e in remove], backup_dir)
-                report["proposals_added"] = [f"{r['Entry ID']} ({r['Expression']})" for r in new]
+                report["proposals_added"] = [f"{r['Idiom ID']} ({r['Expression (verbatim)']})" for r in new]
                 report["proposals_removed"] = [f"{e['id']} ({e['expression']}: {withdrawn[e['id']]})" for e in remove]
                 entries = read_workbook(workbook)
         workbook_sha = sha256(workbook)

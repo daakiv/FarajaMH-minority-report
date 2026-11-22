@@ -13,10 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(autouse=True, scope="session")
 def master_files_untouched():
     """Tests must never write the master workbook or the repository dictionary."""
-    files = [ROOT / "outputs/workshop-dummy/FarajaMH_Workshop_master_Pack.xlsx", ROOT / "pilot/workshop-dummy/dictionary.json"]
+    files = [ROOT / "outputs/workshop-dummy/FarajaMH_Workshop_master_Pack.xlsx", ROOT / "pilot/workshop-dummy/dictionary.json",
+             ROOT / "outputs/lexicon/FarajaMH_Lexicon_master.xlsx", ROOT / "pilot/lexicon/dictionary.json"]
     before = [f.read_bytes() for f in files]
     yield
-    assert [f.read_bytes() for f in files] == before, "A test changed the master workbook or pilot/workshop-dummy/dictionary.json"
+    assert [f.read_bytes() for f in files] == before, "A test changed a master workbook or a repository dictionary JSON"
 
 
 @pytest.fixture
