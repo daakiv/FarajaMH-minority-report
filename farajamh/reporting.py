@@ -204,6 +204,20 @@ MODE_LABELS = {"fixture": ("demo", "Demonstration · simulated data"),
                "connected": ("pilot", "Pilot testing · invented or de-identified wording only")}
 
 
+def app_version() -> str:
+    """The version in pyproject.toml (source checkout) or the installed package metadata."""
+    import re
+    try:
+        text = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text()
+        return re.search(r'^version = "([^"]+)"', text, re.M).group(1)
+    except (OSError, AttributeError):
+        from importlib.metadata import PackageNotFoundError, version
+        try:
+            return version("farajamh-cultural-interpretation-pipeline")
+        except PackageNotFoundError:
+            return "unknown"
+
+
 def public_summary(cfg: dict, dossiers: list[dict]) -> dict:
     """What the welcome page may show before sign-in: the mode and aggregate counts, never case content."""
     kind, label = MODE_LABELS[cfg["mode"]]
@@ -219,5 +233,5 @@ def public_summary(cfg: dict, dossiers: list[dict]) -> dict:
             lexicon = {"idioms": len(body.get("entries", [])), "sources": {k: v for k, v in (body.get("sources") or {}).items() if v}}
         except (OSError, ValueError):
             lexicon = {}
-    return {"mode": cfg["mode"], "mode_kind": kind, "mode_label": label, "expressions_reviewed": len(approved),
+    return {"mode": cfg["mode"], "mode_kind": kind, "mode_label": label, "version": app_version(), "expressions_reviewed": len(approved),
             "minority_reading_chosen": minority, "lexicon": lexicon}

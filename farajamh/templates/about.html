@@ -15,65 +15,72 @@
  <section class="hero" aria-labelledby="heroTitle">
   <p class="eyebrow">FarajaMH · Research prototype</p>
   <h1 id="heroTitle">Understanding distress in the words people use</h1>
-  <p class="lead">Multi-model, human-reviewed interpretation of idioms of distress from Kenya and Tanzania, linking local expressions to standard health vocabularies.</p>
+  <p class="lead">A culturally grounded, AI-assisted approach to interpreting idioms of distress in Kenya and Tanzania: alternative interpretations are preserved, a human expert decides, and local knowledge is linked to standard health vocabularies.</p>
   <p class="heroActions"><a class="buttonLink" href="#how">See how it works</a><a class="buttonLink secondaryLink" href="#example">Try an example</a><a class="textLink" href="/">Sign in to review →</a></p>
-  <p class="heroNote">Research use only · invented or de-identified expressions only</p>
+  <p class="heroNote"><b>Research prototype</b> · Not a diagnostic or screening tool · Invented or de-identified expressions only</p>
  </section>
 
  <section class="introCards" aria-label="About">
   <div class="card introCard"><h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>About FarajaMH</h2>
    <p><b>FarajaMH: Culturally Adapted Generative AI for Mental Health Screening in Kenya and Tanzania</b> is a research project on depression, anxiety and psychosis, drawing on longitudinal data, clinical notes and conversational tools.</p></div>
   <div class="card introCard"><h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-3"/></svg>About Minority Report</h2>
-   <p>A tool within FarajaMH for interpreting local idioms of distress. Several AI models read each expression; their different readings are kept side by side, and a trained reviewer decides what it means.</p>
-   <details class="nameNote"><summary>Why “Minority Report”?</summary><p>An interpretation should not be dismissed just because fewer models support it. A minority reading may capture a cultural, linguistic or bodily meaning the others missed, so it is kept for a person to examine instead of being outvoted.</p></details></div>
+   <p>A tool within FarajaMH for interpreting local idioms of distress. Several AI models (three in the pilot) read each expression; their different readings are kept side by side, and a trained reviewer decides what it means.</p>
+   <p class="nameNote"><b>Why “Minority Report”?</b> An interpretation should not be dismissed just because fewer models support it. A minority reading may capture a cultural, linguistic or bodily meaning the others missed, so it is kept for a person to examine instead of being outvoted.</p></div>
  </section>
 
  <section class="principles" aria-label="Principles">
-  <div><svg class="icon big" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h12v8H8l-4 3v-3H3z"/><path d="M9 15v1h7l4 3v-3h1V8h-3"/></svg><b>Disagreement as evidence</b><span>Different readings are kept, not voted away.</span></div>
-  <div><svg class="icon big" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.8 3.2-3 6-6 7.5"/><path d="M12.5 20l3.8-9 3.7 9M13.8 17h5"/></svg><b>Cultural grounding</b><span>Expressions are read in their own language and context.</span></div>
-  <div><svg class="icon big" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M16 11l2 2 4-4"/></svg><b>Human decision</b><span>A trained reviewer is responsible for every meaning and mapping.</span></div>
+  <div><svg class="icon big" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h12v8H8l-4 3v-3H3z"/><path d="M9 15v1h7l4 3v-3h1V8h-3"/></svg><b>Disagreement as a research signal</b><span>Alternative readings are kept and examined, not settled by majority vote. Disagreement shows where to look; it does not show which reading is right.</span></div>
+  <div><svg class="icon big" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.8 3.2-3 6-6 7.5"/><path d="M12.5 20l3.8-9 3.7 9M13.8 17h5"/></svg><b>Cultural and linguistic grounding</b><span>Expressions are read in their original language, with the cultural setting and the surrounding conversation.</span></div>
+  <div><svg class="icon big" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M16 11l2 2 4-4"/></svg><b>Human expert validation</b><span>AI proposes; a trained reviewer decides every meaning and every vocabulary mapping, and is recorded as doing so.</span></div>
  </section>
 
  <section id="how" class="aboutBlock" aria-labelledby="howTitle">
   <h2 id="howTitle">How a case is reviewed</h2>
   <p class="muted">Select any box to see what happens there.</p>
   <div class="flow" role="group" aria-label="Review workflow">
-   <div class="flowRow"><button type="button" class="flowNode" data-node="expression">Local expression<small>Words and context</small></button></div>
+   <div class="flowRow"><button type="button" class="flowNode" data-node="expression">Local expression<small>Original language and context</small></button></div>
+   <div class="fan out" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="flowRow three"><button type="button" class="flowNode" data-node="models">Model A<small>Independent reading</small></button><button type="button" class="flowNode" data-node="models">Model B<small>Independent reading</small></button><button type="button" class="flowNode" data-node="models">Model C<small>Independent reading</small></button></div>
+   <div class="fan in" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="flowRow"><button type="button" class="flowNode" data-node="comparison">Comparison<small>Majority · minority · tied</small></button></div>
    <div class="flowArrow" aria-hidden="true"></div>
-   <div class="flowRow three"><button type="button" class="flowNode" data-node="models">Model A<small>Reads independently</small></button><button type="button" class="flowNode" data-node="models">Model B<small>Reads independently</small></button><button type="button" class="flowNode" data-node="models">Model C<small>Reads independently</small></button></div>
+   <div class="flowRow review"><button type="button" class="flowNode side" data-node="lexicon">Master lexicon<small>Workshop idioms</small></button><span class="hArrow" aria-hidden="true"></span><button type="button" class="flowNode human" data-node="review">Human expert review<small>Meaning · DAP · safety</small></button></div>
    <div class="flowArrow" aria-hidden="true"></div>
-   <div class="flowRow"><button type="button" class="flowNode" data-node="comparison">Comparison<small>Majority, minority, tied</small></button></div>
+   <div class="flowRow"><button type="button" class="flowNode" data-node="concept">Local concept<small>Reviewed meaning</small></button></div>
    <div class="flowArrow" aria-hidden="true"></div>
-   <div class="flowRow review"><button type="button" class="flowNode side" data-node="lexicon">Master lexicon<small>Workshop idioms</small></button><button type="button" class="flowNode human" data-node="review">Human review<small>Meaning and safety</small></button></div>
-   <div class="flowArrow" aria-hidden="true"></div>
-   <div class="flowRow"><button type="button" class="flowNode" data-node="concept">Local concept<small>FarajaMH's own words</small></button></div>
-   <div class="flowArrow" aria-hidden="true"></div>
-   <div class="flowRow three"><button type="button" class="flowNode vocab" data-node="mfoem">MFOEM<small>Emotions</small></button><button type="button" class="flowNode vocab" data-node="mfomd">MFOMD<small>Disorders and symptoms</small></button><button type="button" class="flowNode vocab" data-node="snomed">SNOMED CT<small>Clinical terms</small></button></div>
-   <div class="flowArrow" aria-hidden="true"></div>
-   <div class="flowRow three outputs"><button type="button" class="flowNode out" data-node="sssom">SSSOM file<small>Approved mappings</small></button><button type="button" class="flowNode out" data-node="gaps">Gap register<small>Nothing fits</small></button><button type="button" class="flowNode out" data-node="proposals">Lexicon proposals<small>For the team</small></button></div>
+   <div class="flowRow"><button type="button" class="flowNode" data-node="search">Terminology search<small>Reviewed search terms</small></button></div>
+   <div class="fan out" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="flowRow three"><button type="button" class="flowNode vocab" data-node="mfoem">MFOEM<small>Emotions</small></button><button type="button" class="flowNode vocab" data-node="mfomd">MFOMD<small>Disorders, symptoms</small></button><button type="button" class="flowNode vocab" data-node="snomed">SNOMED CT<small>Clinical terms</small></button></div>
+   <div class="fan in" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="flowRow"><button type="button" class="flowNode human" data-node="signoff">Sign-off per vocabulary<small>One decision each</small></button></div>
+   <div class="fan out" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="flowRow three outputs"><button type="button" class="flowNode out" data-node="sssom">Approved mapping<small>SSSOM file</small></button><button type="button" class="flowNode out gap" data-node="gaps">Gap<small>Terminology gap register</small></button><button type="button" class="flowNode out" data-node="deferred">Deferred<small>Revisited later</small></button></div>
+   <div class="throughout"><span>Throughout</span><button type="button" class="flowChip" data-node="proposals">Lexicon proposals</button><button type="button" class="flowChip" data-node="audit">Provenance and audit trail</button><button type="button" class="flowChip" data-node="scorecard">Model scorecard</button></div>
   </div>
   <div id="flowDetail" class="flowDetail" aria-live="polite"><p class="muted">Select a box above.</p></div>
  </section>
 
  <section id="example" class="aboutBlock" aria-labelledby="exampleTitle">
   <div class="exampleHead"><h2 id="exampleTitle">A worked example</h2><span class="chip">Illustrative</span></div>
-  <div class="exampleExpression"><small>Kiswahili</small><b>“Damu yangu inachemka”</b><i>My blood is boiling</i></div>
+  <div class="exampleExpression"><small>Kiswahili · invented example</small><b>“Damu yangu inachemka”</b><i>My blood is boiling</i><div class="exampleContext"><small>Context</small><span>“Baada ya tukio hilo la kutisha, nilihisi moyo wangu ukienda mbio na damu yangu inachemka.”</span><i>After that frightening event, I felt my heart racing and my blood boiling.</i></div></div>
   <div class="tabs" role="tablist" aria-label="Example steps">
    <button type="button" role="tab" id="tab-readings" aria-controls="panel-readings" aria-selected="true">1 · AI readings</button>
    <button type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1">2 · Review</button>
    <button type="button" role="tab" id="tab-mapping" aria-controls="panel-mapping" aria-selected="false" tabindex="-1">3 · Mapping</button>
   </div>
   <div role="tabpanel" id="panel-readings" aria-labelledby="tab-readings" class="tabPanel">
-   <div class="readings">
-    <div class="reading"><small>Model A · majority group</small><b>Anger</b><span>An emotional state.</span></div>
-    <div class="reading"><small>Model B · majority group</small><b>Fear</b><span>An emotional response.</span></div>
-    <div class="reading minority"><small>Model C · minority</small><b>Fear felt in the body</b><span>Racing heart, heat and shaking after a frightening event.</span></div>
+   <div class="readings grouped">
+    <div class="readingGroup"><p class="groupLabel">Emotional group · 2 of 3 models · majority</p><div class="pair">
+     <div class="reading"><small>Model A</small><b>Anger</b><span>An emotional state.</span></div>
+     <div class="reading"><small>Model B</small><b>Fear</b><span>An emotional response.</span></div></div></div>
+    <div class="readingGroup minority"><p class="groupLabel">Bodily group · 1 of 3 models · minority</p>
+     <div class="reading"><small>Model C</small><b>Fear felt in the body</b><span>Racing heart, heat and shaking after a frightening event.</span></div></div>
    </div>
-   <p class="muted">Two models read an emotion; one reads a bodily experience. All three stay on screen. Agreement does not make a reading correct.</p>
+   <p class="muted">Readings are grouped by <b>category</b> (emotional, bodily, cognitive…) and by who, negation and time, not by exact wording. So anger and fear share the emotional group although they are different emotions. That is why the reviewer reads every reading, not only the group, and why agreement does not make a reading correct.</p>
   </div>
   <div role="tabpanel" id="panel-review" aria-labelledby="tab-review" class="tabPanel" hidden>
    <ul class="reviewList">
-    <li><b>Context</b><span>Suppose the person says it when describing what happens to their body when they remember an attack.</span></li>
+    <li><b>Context</b><span>A frightening event and a racing heart: a bodily experience of fear, not only an emotion.</span></li>
     <li><b>Decision</b><span>The reviewer could choose Model C's bodily reading, because the context supports it. In another context, anger might fit better.</span></li>
     <li><b>Recorded</b><span>Category: bodily (somatic) · DAP association: anxiety · Safety: uncertain, needs assessment.</span></li>
    </ul>
@@ -91,21 +98,23 @@
 
  <section id="outputs" class="aboutBlock" aria-labelledby="outputsTitle">
   <h2 id="outputsTitle">Research outputs</h2>
-  <div class="valueGrid">
-   <div><b>Master lexicon</b><span>Workshop idioms plus reviewed new expressions, with meanings and context limits.</span></div>
-   <div><b>Local concepts</b><span>Reviewed meanings in FarajaMH's own words.</span></div>
-   <div><b>SSSOM mapping files</b><span>Standard, machine-readable links to vocabularies, with provenance.</span></div>
-   <div><b>Terminology gap register</b><span>Where standard vocabularies do not describe local distress.</span></div>
-   <div><b>Model scorecard</b><span>Agreement, minority readings chosen and reviewer ratings, for evaluation.</span></div>
+  <div class="valueGrid six">
+   <div><b>Master lexicon</b><span>Workshop idioms and reviewed new expressions, with meanings and context limits.</span></div>
+   <div><b>Local concepts</b><span>Reviewed, culturally grounded meanings in FarajaMH's own words.</span></div>
+   <div><b>SSSOM mapping files</b><span>Simple Standard for Sharing Ontological Mappings: machine-readable links to vocabularies.</span></div>
+   <div><b>Terminology gap register</b><span>Local meanings that no concept in a vocabulary describes.</span></div>
+   <div><b>Model scorecard</b><span>Model agreement, minority readings chosen and reviewer ratings, for evaluation.</span></div>
+   <div><b>Provenance and audit trail</b><span>Who decided what, when and on what evidence, for every case.</span></div>
   </div>
  </section>
 
  <section class="aboutBlock limits" aria-labelledby="limitsTitle">
-  <details><summary><h2 id="limitsTitle">Responsible use and limits</h2></summary>
+  <details><summary><h2 id="limitsTitle">Responsible use and limits</h2><span class="limitsLine">Research prototype · not a diagnostic or screening tool · show details</span></summary>
   <ul>
    <li>A research prototype in the FarajaMH pilot, not a diagnostic or screening tool.</li>
    <li>Only invented or de-identified wording may be entered.</li>
    <li>Models can be wrong, and can agree on a wrong answer. Their confidence is their own estimate, not accuracy.</li>
+   <li>Readings are grouped by category, so readings in one group can still differ in meaning.</li>
    <li>How often a minority reading is chosen is a measure to study; on its own it does not show that the method is more accurate.</li>
    <li>Links to vocabularies and screening questions describe related meaning, not equivalence, and need validation with clinicians and communities.</li>
    <li>Every decision is kept with who made it, when and why.</li>
@@ -113,22 +122,28 @@
  </section>
  <p class="aboutCta"><a class="buttonLink" href="/">Sign in to review</a></p>
 </main>
+<footer class="siteFooter"><span><b>FarajaMH</b> Minority Report · <span id="appVersion">version –</span> · Research prototype</span><span><a href="#how">How it works</a> · <a href="#example">Example</a> · <a href="/">Sign in</a></span></footer>
 <script>
-fetch('/api/about').then(r=>r.json()).then(a=>{const b=document.getElementById('modeBanner');b.textContent=a.mode_label;b.dataset.kind=a.mode_kind}).catch(()=>{document.getElementById('modeBanner').textContent='Mode unknown'});
+fetch('/api/about').then(r=>r.json()).then(a=>{const b=document.getElementById('modeBanner');b.textContent=a.mode_label;b.dataset.kind=a.mode_kind;if(a.version)document.getElementById('appVersion').textContent='version '+a.version}).catch(()=>{document.getElementById('modeBanner').textContent='Mode unknown'});
 const DETAIL={
  expression:['Local expression','The exact words, in Kiswahili, Sheng, English or a mix, with what was said around them: who it is about, whether it is negated, and when. The wording is never corrected; the original is the record.'],
- models:['Three AI models','Each model reads the expression independently and proposes a meaning, a category, a safety signal and English search terms. None sees the others’ answers. The model set is configurable; the pilot uses small open models.'],
- comparison:['Comparison','Readings are grouped by meaning and labelled majority, minority, tied or unanimous. Nothing is discarded and nothing is decided by vote.'],
+ models:['Independent AI readings','Each model reads the expression on its own and proposes a meaning, a category, a safety signal and English search terms. None sees the others’ answers. The number of models is configurable; the pilot uses three small open models.'],
+ comparison:['Comparison','Readings are grouped when they share a category (emotional, bodily, cognitive…) and the same who, negation and time; the wording itself is not compared, so different readings can share a group. Groups are labelled majority, minority, tied or unanimous. Nothing is discarded and nothing is decided by vote.'],
  lexicon:['Master lexicon','Idioms collected in FarajaMH workshops (Kisumu, Morogoro, community health promoters and people with lived experience), plus expressions reviewed earlier. Matches are shown as evidence, not answers.'],
- review:['Human review','A trained reviewer weighs the context, the readings and the lexicon, then approves a meaning, writes their own, asks for more context or defers. They also record a DAP association (depression, anxiety or psychosis) and a safety signal.'],
+ review:['Human expert review','A trained reviewer weighs the context, every reading and the lexicon. They approve one meaning (from any model or their own), keep several, ask for more context, or leave it unresolved; unresolved cases stop here. They also record a DAP association (depression, anxiety or psychosis; not a diagnosis) and a safety signal.'],
  concept:['Local concept','The approved meaning in FarajaMH’s own words, with the contexts it applies to. Vocabulary links attach to it, and it can be proposed to the master lexicon.'],
- mfoem:['MFOEM · Emotion Ontology','Emotions, feelings and moods. The reviewer records how well a concept fits: exact, close, broader, narrower or related; or a gap if none fits.'],
+ search:['Terminology search','The reviewer-approved English search terms are looked up in each vocabulary. The candidates are suggestions; nothing is mapped automatically.'],
+ mfoem:['MFOEM · Emotion Ontology','Emotions, feelings and moods.'],
  mfomd:['MFOMD · Mental Disease Ontology','Mental disorders, symptoms and abnormal mental processes. Disorders are diagnoses, so they rarely match something a person says exactly.'],
  snomed:['SNOMED CT','The international clinical terminology used in health records. Searched here for lookup only, not as a licensed release.'],
- sssom:['SSSOM mapping file','Approved links are exported in SSSOM, a standard, machine-readable format for vocabulary mappings, with who decided, when and on what evidence.'],
- gaps:['Gap register','When no concept fits, the gap is recorded and listed on the master lexicon’s “Terminology gaps” sheet: evidence of what standard vocabularies miss.'],
- proposals:['Lexicon proposals','New expressions are added to the master lexicon as “System proposal” rows marked “Needs review”. The FarajaMH team decides whether they stay.']};
-const nodes=[...document.querySelectorAll('.flowNode')],detail=document.getElementById('flowDetail');
+ signoff:['Sign-off per vocabulary','For each vocabulary the reviewer approves one concept and says how well it fits (exact, close, broader, narrower or related), records a gap, or defers.'],
+ deferred:['Deferred','No decision yet for that vocabulary, for example while a colleague is consulted. It is recorded and can be revisited.'],
+ audit:['Provenance and audit trail','Every reading, decision and change is kept with who made it, when and on what evidence. Earlier decisions are kept, not overwritten.'],
+ scorecard:['Model scorecard','Per model: usable readings, agreement, how often its reading was used (including minority readings) and reviewer ratings. For evaluating the method, not proof of accuracy.'],
+ sssom:['Approved mapping · SSSOM file','Approved links are exported in SSSOM, a standard, machine-readable format for vocabulary mappings, with who decided, when and on what evidence.'],
+ gaps:['Gap · terminology gap register','When no concept fits, the gap is recorded with the reviewer’s reason and listed on the master lexicon’s “Terminology gaps” sheet: evidence of what standard vocabularies miss.'],
+ proposals:['Lexicon proposals','Reviewed local concepts approved for reuse are added to the master lexicon as “System proposal” rows marked “Needs review”. The FarajaMH team decides whether they stay.']};
+const nodes=[...document.querySelectorAll('.flowNode,.flowChip')],detail=document.getElementById('flowDetail');
 function pick(key){nodes.forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.node===key)));const [title,text]=DETAIL[key];detail.innerHTML='';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=text;detail.append(h,p)}
 nodes.forEach(n=>{n.setAttribute('aria-pressed','false');n.setAttribute('aria-controls','flowDetail');n.addEventListener('click',()=>pick(n.dataset.node))});
 pick('comparison');

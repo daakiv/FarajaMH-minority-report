@@ -517,21 +517,65 @@ function renderRunSummary(d){
 // Readings side by side by group, so the odd one out shows at a glance; differences come from the comparison signatures.
 const SIG_WORDS={experiencer:'who',assertion:'affirmed or negated',event_time:'time'};
 function signatureDiff(a,b){const out=[];if(!a||!b)return out;if(a.category!==b.category)out.push('category ('+categoryLabel(a.category)+' vs '+categoryLabel(b.category)+')');for(const k of Object.keys(SIG_WORDS))if(a.applicability?.[k]!==b.applicability?.[k])out.push(SIG_WORDS[k]+' ('+String(a.applicability?.[k]).replaceAll('_',' ')+' vs '+String(b.applicability?.[k]).replaceAll('_',' ')+')');return out}
-function renderReadingGroups(host,d){const c=d.comparison,groups=c.groups,major=c.majority_group,total=groups.reduce((n,g)=>n+g.models.length,0),sig=id=>c.assignments?.find(a=>a.model===id)?.signature;
- const majorGroup=groups.find(g=>g.id===major),majorSig=majorGroup&&sig(majorGroup.models[0]);
- const strip=el('div','',host);strip.className='readingGroups';
- for(const g of groups){const isMajor=g.id===major,card=el('div','',strip),h=g.hypotheses?.[0]?.hypothesis;card.className='readingGroup'+(major?isMajor?' majority':' dissent':'');
-  el('small',(major?isMajor?'Majority':'Dissent':'Group')+' · '+g.models.length+' of '+total+' models',card).className='meta';
-  el('b',h?.meaning||'No reading text',card);el('span',categoryLabel(h?.category||sig(g.models[0])?.category),card).className='chip';
-  el('p',g.models.join(', '),card).className='groupModels';
-  if(major&&!isMajor){const diff=signatureDiff(sig(g.models[0]),majorSig);if(diff.length)el('p','Differs from the majority on '+diff.join(' · '),card).className='coverage-warning'}}
- el('small','Groups are formed by category and who / negation / time, not exact wording. A dissent deserves a closer look; it is not automatically wrong.',host).className='muted'}
+// Comparison overview for every outcome (all agree, majority with minority, tied, no majority, too few readings).
+// Groups come from the server (category + who/negation/time); each model's own wording is shown inside its group.
+const VERDICTS={
+ UNANIMOUS:['agree','All models agree on the category','Agreement is not approval. Groups are formed by category, so the readings can still differ in meaning; read each one against the context.'],
+ MAJORITY_WITH_DISSENT:['minority','A majority, with a minority reading kept for review','The minority may be the better reading. Check it against the context before choosing; nothing is decided by vote.'],
+ TIED:['split','The models are split evenly','No group has more support than another. Decide from the context and the dictionary evidence.'],
+ NO_MAJORITY:['split','The models disagree; no majority','Each group stands alone. Decide from the context and the dictionary evidence.'],
+ INSUFFICIENT_PARTICIPATION:['few','Too few usable readings to compare','Read the expression yourself, or rerun the models before relying on any reading.']};
+function renderComparison(host,d){
+ const c=d.comparison||{},groups=c.groups||[],major=c.majority_group,runs=d.models||[];
+ const usable=runs.filter(r=>r.output),failed=runs.filter(r=>!r.output),sig=id=>c.assignments?.find(a=>a.model===id)?.signature;
+ const runOf=id=>runs.find(r=>r.configuration_id===id),signal=id=>runOf(id)?.output?.risk?.signal;
+ const [kind,title,advice]=VERDICTS[c.state]||['split',String(c.state||'Comparison').replaceAll('_',' ').toLowerCase(),''];
+ const box=el('div','',host);box.className='cmp';box.dataset.state=c.state||'';
+ const verdict=el('div','',box);verdict.className='cmpVerdict '+kind;verdict.setAttribute('role','note');
+ el('strong',title,verdict);el('span',advice,verdict);
+ el('small',usable.length+' of '+runs.length+' models gave a usable reading'+(failed.length?' · '+failed.length+' failed':'')+' · '+String(d.priority?.queue||'').toLowerCase()+' queue',verdict).className='meta';
+ // Where they differ: category / who-negation-time between groups, and safety across all models.
+ const majorSig=major?sig(groups.find(g=>g.id===major)?.models[0]):null,diffs=new Set();
+ if(groups.length>1){const base=majorSig||sig(groups[0].models[0]);for(const g of groups)for(const x of signatureDiff(sig(g.models[0]),base))diffs.add(x.split(' (')[0])}
+ const signals=[...new Set(usable.map(r=>r.output.risk.signal))];
+ if(signals.length>1)diffs.add('safety');
+ const flagged=usable.filter(r=>['flagged','uncertain'].includes(r.output.risk.signal));
+ const line=el('p','',box);line.className='cmpDiff';
+ el('b',groups.length>1||signals.length>1?'Where they differ: ':'Where they differ: ',line);
+ const allWordings=new Set(groups.flatMap(g=>(g.hypotheses||[]).map(x=>(x.hypothesis.meaning||'').trim().toLowerCase())));
+ line.append(document.createTextNode(diffs.size?[...diffs].join(' · '):!groups.length?'nothing to compare.':allWordings.size>1?'only in wording (same category, who, negation, time and safety). Compare the wording.':'nowhere. Same category, wording and safety; still check it against the context.'));
+ if(flagged.length){const s=el('span',' Safety: '+flagged.map(r=>r.configuration_id+' '+r.output.risk.signal.replaceAll('_',' ')).join(', ')+'.',line);s.className='cmpSafety'}
+ const grid=el('div','',box);grid.className='cmpGroups';
+ const ordered=[...groups].sort((a,b)=>(b.id===major)-(a.id===major)||b.models.length-a.models.length);
+ for(const g of ordered){
+  const isMajor=g.id===major,role=c.state==='UNANIMOUS'?'all':major?(isMajor?'majority':'minority'):'competing';
+  const card=el('div','',grid);card.className='cmpGroup '+role;card.dataset.group=g.id;
+  const head=el('div','',card);head.className='cmpHead';
+  el('span',{all:'All models',majority:'Majority',minority:'Minority · kept for review',competing:c.state==='TIED'?'Tied':'Group'}[role],head).className='cmpRole';
+  el('span',g.models.length+' of '+usable.length,head).className='cmpCount';
+  el('span',categoryLabel(sig(g.models[0])?.category||g.hypotheses?.[0]?.hypothesis?.category),card).className='chip';
+  // Identical wordings are shown once with every model that gave them; different wordings get their own line.
+  const wordings=new Map();
+  for(const {model,hypothesis:h} of g.hypotheses||[]){const key=(h.meaning||'').trim().toLowerCase();if(!wordings.has(key))wordings.set(key,[]);wordings.get(key).push({model,h})}
+  for(const items of wordings.values()){
+   const {model,h}=items[0],names=items.map(x=>x.model);
+   const item=el('div','',card);item.className='cmpReading';item.dataset.models=names.join(',');
+   el('small',names.join(' · '),item).className='cmpModel';el('span',h.meaning||'No reading text',item).className='cmpMeaning';
+   for(const x of items){const sgn=signal(x.model);if(sgn&&sgn!=='not_flagged')el('span',(items.length>1?x.model+': ':'')+sgn.replaceAll('_',' '),item).className='chip '+(sgn==='flagged'?'bad':'warn')}
+   const use=el('button','Use',item);use.type='button';use.className='useReading small';use.setAttribute('aria-label','Use the reading “'+(h.meaning||'')+'” from '+model);
+   use.onclick=()=>document.querySelector('#models details[data-model="'+CSS.escape(model)+'"] button[data-hid="'+CSS.escape(h.id)+'"]')?.click()}
+  if(wordings.size>1)el('p','Same category, different wording: compare them.',card).className='cmpNote';
+  if(major&&!isMajor){const diff=signatureDiff(sig(g.models[0]),majorSig);if(diff.length)el('p','Differs from the majority on '+diff.join(' · '),card).className='cmpNote warn'}}
+ const grouped=new Set(groups.flatMap(g=>g.models));
+ for(const r of usable.filter(r=>!grouped.has(r.configuration_id))){const card=el('div','',grid);card.className='cmpGroup abstained';const head=el('div','',card);head.className='cmpHead';el('span','No main reading',head).className='cmpRole';
+  el('small',r.configuration_id,card).className='cmpModel';el('p','The model replied but did not commit to one reading, so it is not in any group. Its other readings are in the table below.',card).className='cmpNote'}
+ for(const r of failed){const card=el('div','',grid);card.className='cmpGroup failed';const head=el('div','',card);head.className='cmpHead';el('span','No usable reading',head).className='cmpRole';
+  el('small',r.configuration_id,card).className='cmpModel';el('p',r.failure_reason||String(r.status||'').toLowerCase(),card).className='cmpNote'}
+ el('small','Groups are formed by category and who / negation / time, not exact wording. Rate the models and see their full output in the table below.',box).className='muted'}
 function renderModelSummary(d){
  const host=$('modelSummary');host.replaceChildren();const saved=d.adjudication?.guided_review?.model_ratings||{};
  const usable=d.models.filter(r=>r.output).length,c=d.comparison||{},groups=c.groups||[];
- const lead=el('p',usable+' of '+d.models.length+' models gave a usable reading · ',host);lead.className='modelLead';
- el('span',(COMPARISON[c.state]||String(c.state||'').toLowerCase().replaceAll('_',' '))+(groups.length?' · '+groups.length+' group'+(groups.length===1?'':'s'):'')+' · '+String(d.priority?.queue||'').toLowerCase()+' queue',lead).className='muted';
- if(groups.length>1)renderReadingGroups(host,d);
+ renderComparison(host,d);el('h3','Each model in detail',host).className='cmpTableTitle';
  const wrap=el('div','',host);wrap.className='tableWrap';const table=el('table','',wrap);table.className='modelTable';
  const cols=el('colgroup','',table);for(const c of ['c-model','c-gloss','c-reading','c-safety','c-rate'])el('col','',cols).className=c;
  const head=el('tr','',el('thead','',table));for(const name of ['Model','Literal translation','Main reading','Safety','Your rating'])el('th',name,head).className=name==='Your rating'?'rateHead':'';

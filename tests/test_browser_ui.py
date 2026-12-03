@@ -107,7 +107,7 @@ def test_welcome_and_about_pages_need_no_sign_in_and_show_no_case_text(app, sour
     assert page.inner_text("#modeBanner").startswith("Demonstration")
     # The workflow diagram explains each box on click; the example tabs switch panels.
     page.click(".flowNode[data-node='gaps']")
-    assert page.inner_text("#flowDetail").startswith("Gap register")
+    assert page.inner_text("#flowDetail").startswith("Gap · terminology gap register")
     assert page.get_attribute(".flowNode[data-node='gaps']", "aria-pressed") == "true"
     assert page.is_visible("#panel-readings") and not page.is_visible("#panel-mapping")
     page.click("#tab-mapping")
@@ -137,4 +137,33 @@ def test_empty_token_help_and_glossary(app, sources, page):
     assert page.is_visible(".helpSteps details[open] p")
     page.click("#helpClose")
     assert not page.is_visible("#helpDialog")
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize("uid,title,roles", [
+    ("SYN04", "All models agree on the category", ["all"]),
+    ("SYN02", "A majority, with a minority reading kept for review", ["majority", "minority"]),
+    ("SYN01", "The models are split evenly", ["competing", "competing"]),
+    ("SYN03", "The models disagree; no majority", ["competing", "competing", "competing"]),
+    ("SYN17", "Too few usable readings to compare", ["competing", "abstained", "failed"]),
+    ("SYN15", "All models agree on the category", ["all", "failed"]),
+])
+def test_model_comparison_shows_every_outcome(app, sources, page, uid, title, roles):
+    app.run(next(s for s in sources if s["utterance_id"] == uid))
+    sign_in(page)
+    page.click(f"#queue button[data-id='{uid}']")
+    page.wait_for_selector("#workspace:not([hidden])")
+    page.click("#stepStrip .step-chip[data-pane='modelsStep']")
+    assert page.inner_text(".cmpVerdict strong") == title
+    found = page.eval_on_selector_all(".cmpGroup", "cards => cards.map(c => [...c.classList].find(x => x !== 'cmpGroup'))")
+    assert found == roles
+    # Every usable model appears once inside a group, with a Use button that fills step 5.
+    models = app.store.get(uid)["models"]
+    in_groups = sum(len(g["models"]) for g in app.store.get(uid)["comparison"]["groups"])
+    listed = page.eval_on_selector_all(".cmpReading", "rows => rows.flatMap(r => r.dataset.models.split(','))")
+    assert len(listed) == len(set(listed)) == in_groups
+    shown = in_groups + page.locator(".cmpGroup.abstained, .cmpGroup.failed").count()
+    assert shown == len(models), "every model must appear in the comparison"
+    page.locator(".cmpReading button").first.click()
+    assert page.is_visible("#meaningStep")
     assert not page.errors, page.errors
