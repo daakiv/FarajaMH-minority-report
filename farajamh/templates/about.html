@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About the method · FarajaMH Minority Report</title>
+<meta name="description" content="How FarajaMH Minority Report interprets idioms of distress: several AI models, no vote, a human decision, and links to standard vocabularies.">
+<link rel="icon" type="image/png" href="/static/brand/farajamh-mark.png">
+<link rel="stylesheet" href="/static/app.css">
+<body class="aboutPage">
+<a class="skipLink" href="#content">Skip to main content</a>
+<header class="topbar">
+ <a class="brand" href="/" aria-label="FarajaMH Minority Report, home"><img class="brandLogo" src="/static/brand/farajamh-logo.png" alt="FarajaMH"><span class="brandApp">Minority Report<small>Interpreting idioms of distress</small></span></a>
+ <span id="modeBanner" class="modePill" data-kind="">Loading…</span>
+ <nav class="topNav" aria-label="Main"><a href="/" class="navButton">Sign in to review</a></nav>
+</header>
+<article id="content" class="about">
+ <p class="eyebrow">About the method</p>
+ <h1>Understanding distress in the words people use</h1>
+ <p class="lead">FarajaMH studies depression, anxiety and psychosis in Kenya and Tanzania. People often describe distress through idioms, such as <i>“nina mawazo mengi”</i> (I have many thoughts) or <i>“damu yangu inachemka”</i> (my blood is boiling), which standard questionnaires and clinical vocabularies may not capture. Minority Report is the research tool the team uses to interpret these expressions carefully, consistently and transparently.</p>
+
+ <section class="aboutBlock">
+  <h2>How a case is reviewed</h2>
+  <ol class="methodSteps">
+   <li><b>Capture the expression in its own words</b><span>The exact wording is kept, in Kiswahili, Sheng, English or a mix, with the surrounding conversation and simple qualifiers: who it is about, whether it is affirmed or negated, and when.</span></li>
+   <li><b>Several AI models interpret it independently</b><span>Three language models each propose a meaning, a category, a safety signal and English search terms. They do not see each other's answers.</span></li>
+   <li><b>Compare, without voting</b><span>Readings are grouped by meaning and shown side by side as majority, minority, tied or unanimous. Agreement is information, not approval.</span></li>
+   <li><b>A trained reviewer decides</b><span>The reviewer reads the context, the readings and matching entries from the FarajaMH master lexicon, then records the meaning, the DAP association and the safety signal. Any reading can be chosen, including a minority one, or the reviewer can write their own.</span></li>
+   <li><b>Record and link</b><span>The approved meaning becomes a local concept, is offered to the master lexicon for the team to review, and is mapped to standard vocabularies. Where no vocabulary fits, a gap is recorded.</span></li>
+  </ol>
+ </section>
+
+ <section class="aboutBlock twoCol">
+  <div>
+   <h2>Why we do not vote</h2>
+   <p>If two models agree, it is tempting to accept their answer. But models share blind spots, and the rarer reading is sometimes the one that understands the culture or the body. Minority Report therefore keeps every reading visible and lets a person decide.</p>
+   <p>In a test run on <i>“damu yangu inachemka”</i>, two models read it as an emotion (anger or fear). The third, in the minority, read it as fear felt in the body after a frightening event: racing heart, heat, shaking. That bodily reading fits how the idiom is used, and it was the one a reviewer would choose.</p>
+   <p>The app counts how often the minority reading is chosen, so the value of this approach can be measured rather than assumed.</p>
+  </div>
+  <div>
+   <h2>Cultural and linguistic nuance</h2>
+   <ul class="ticks">
+    <li>Wording is never corrected or translated away; the original is the record.</li>
+    <li>Sheng, code-switching and regional Kiswahili (Kenya and Tanzania) are recorded as such.</li>
+    <li>The master lexicon brings in idioms collected in workshops in Kisumu and Morogoro, with community health promoters and with people with lived experience.</li>
+    <li>Context limits are written down, so a meaning is not reused where it does not apply.</li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="aboutBlock twoCol">
+  <div>
+   <h2>People decide; models assist</h2>
+   <ul class="ticks">
+    <li>Models propose; only a trained reviewer approves a meaning or a mapping.</li>
+    <li>A safety signal is recorded on every case. Models never make clinical decisions.</li>
+    <li>Each decision is kept with who made it, when and why, in a full audit record.</li>
+    <li>Model confidence is shown as the model's own estimate, not as accuracy.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Standard vocabularies, and their gaps</h2>
+   <p>Each approved meaning is compared with three vocabularies: <b>MFOEM</b> (emotions and feelings), <b>MFOMD</b> (mental disorders and symptoms) and <b>SNOMED CT</b> (clinical terms, searched for lookup only). The reviewer records how well each match fits: exact, close, broader, narrower or related.</p>
+   <p>When nothing fits, the reviewer records a <b>gap</b>. Gaps are findings: they show where international vocabularies do not yet describe how people in East Africa express distress.</p>
+  </div>
+ </section>
+
+ <section class="aboutBlock">
+  <h2>What it gives FarajaMH</h2>
+  <div class="valueGrid">
+   <div><b>A growing, reviewed lexicon</b><span>New expressions found in the app are added to the master lexicon for the team to review, beside the workshop idioms.</span></div>
+   <div><b>Evidence on where standard tools fall short</b><span>Recorded gaps show which local expressions screeners and vocabularies miss.</span></div>
+   <div><b>Shareable, standard outputs</b><span>Mappings are exported in SSSOM, a standard format for linking vocabularies, with full provenance.</span></div>
+   <div><b>A measurable method</b><span>Agreement between models, minority readings chosen and reviewer ratings are tracked on a scorecard.</span></div>
+  </div>
+ </section>
+
+ <section class="aboutBlock limits">
+  <h2>Limits</h2>
+  <ul>
+   <li>This is a research prototype under evaluation in the FarajaMH pilot. It is not a diagnostic or screening tool.</li>
+   <li>Only invented or de-identified wording may be entered.</li>
+   <li>Models can be wrong, can agree on a wrong answer, and do not know local context unless it is written down.</li>
+   <li>Links to questionnaires and vocabularies describe related meaning, not equivalence; they still need validation with clinicians and communities.</li>
+  </ul>
+ </section>
+ <p class="aboutCta"><a class="buttonLink" href="/">Sign in to review</a> <a class="textLink" href="mailto:?subject=FarajaMH%20Minority%20Report">Share this page</a></p>
+</article>
+<script>
+fetch('/api/about').then(r=>r.json()).then(a=>{const b=document.getElementById('modeBanner');b.textContent=a.mode_label;b.dataset.kind=a.mode_kind}).catch(()=>{document.getElementById('modeBanner').textContent='Mode unknown'});
+</script>
+</body></html>

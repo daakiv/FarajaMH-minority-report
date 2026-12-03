@@ -1,4 +1,5 @@
 import csv
+import json
 from collections import Counter
 from pathlib import Path
 
@@ -196,3 +197,27 @@ def report(app, directory: Path, include_flagged: bool = False) -> dict:
     for d in dossiers:
         write_json(directory / "dossiers" / (d["source"]["utterance_id"] + ".json"), d)
     return result
+
+
+MODE_LABELS = {"fixture": ("demo", "Demonstration · simulated data"),
+               "local": ("test", "Local test · invented or de-identified wording only"),
+               "connected": ("pilot", "Pilot testing · invented or de-identified wording only")}
+
+
+def public_summary(cfg: dict, dossiers: list[dict]) -> dict:
+    """What the welcome page may show before sign-in: the mode and aggregate counts, never case content."""
+    kind, label = MODE_LABELS[cfg["mode"]]
+    label = (cfg.get("ui") or {}).get("environment_label") or label
+    approved = [d for d in dossiers if d["state"] == "ADJUDICATED" and (d.get("case_flag") or {}).get("status", "active") == "active"]
+    minority = sum(any(r["minority_reading_used"] for r in scorecard([d], cfg.get("model_profiles"))["models"]) for d in approved)
+    lexicon = {}
+    path = (cfg.get("dictionary") or {}).get("path")
+    if path:
+        from .common import resolve
+        try:
+            body = json.loads(resolve(cfg, path).read_text())
+            lexicon = {"idioms": len(body.get("entries", [])), "sources": {k: v for k, v in (body.get("sources") or {}).items() if v}}
+        except (OSError, ValueError):
+            lexicon = {}
+    return {"mode": cfg["mode"], "mode_kind": kind, "mode_label": label, "expressions_reviewed": len(approved),
+            "minority_reading_chosen": minority, "lexicon": lexicon}

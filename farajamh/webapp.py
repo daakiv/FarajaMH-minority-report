@@ -13,7 +13,13 @@ from .workflow import progress
 from .jobs import Runs, ReviewJobs, export_root, model_availability
 from .intake import IntakeError
 from .exports import export_overview, export_readiness
-from .reporting import scorecard
+from .reporting import public_summary, scorecard
+
+
+STATIC = (ROOT / "static").resolve()
+STATIC_TYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".html": "text/html; charset=utf-8",
+                ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
+                ".woff2": "font/woff2", ".json": "application/json; charset=utf-8"}
 
 
 def server(cfg: dict, port: int = 8765):
@@ -23,10 +29,10 @@ def server(cfg: dict, port: int = 8765):
         def log_message(self, *args):
             pass  # No credentials, source text, URLs or submitted evidence in access logs.
 
-        def send(self, code, body, content_type="application/json", filename=None):
+        def send(self, code, body, content_type="application/json", filename=None, inline=False):
             encoded = body if isinstance(body, bytes) else body.encode()
             self.send_response(code)
-            self.send_header("Content-Type", content_type if filename else content_type + "; charset=utf-8")
+            self.send_header("Content-Type", content_type if filename or inline else content_type + "; charset=utf-8")
             if filename:
                 self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
             self.send_header("Content-Length", str(len(encoded)))
@@ -45,6 +51,21 @@ def server(cfg: dict, port: int = 8765):
                 path = urlparse(self.path).path
                 if not mutate and path == "/":
                     return self.send(200, (ROOT / "templates/review.html").read_text(), "text/html")
+                if not mutate and path == "/about":
+                    return self.send(200, (ROOT / "templates/about.html").read_text(), "text/html")
+                if not mutate and path == "/api/about":
+                    # Public, for the welcome page: mode and aggregate counts only.
+                    app = App(cfg)
+                    return self.send(200, canonical(public_summary(cfg, app.store.all())))
+                if not mutate and path.startswith("/static/"):
+                    # Only files inside farajamh/static with a known type; no listings, no paths outside it.
+                    name = path.removeprefix("/static/")
+                    file = (STATIC / name).resolve()
+                    kind = STATIC_TYPES.get(file.suffix.lower())
+                    if not (re.fullmatch(r"[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-]+)*\.[a-z0-9]+", name) and kind
+                            and file.is_relative_to(STATIC) and file.is_file()):
+                        return self.send(404, canonical({"error": "Not found"}))
+                    return self.send(200, file.read_bytes(), kind, inline=True)
                 token = self.headers.get("Authorization", "").removeprefix("Bearer ")
                 app = App(cfg)
                 person = app.identity(token)

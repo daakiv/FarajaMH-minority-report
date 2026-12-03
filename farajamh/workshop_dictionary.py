@@ -12,7 +12,11 @@ meaning decision, is not simulated, its case is not flagged test/withdrawn, and 
 in the workbook. The sync also runs in the background right after a local concept is saved or a case is
 flagged. When a concept stops qualifying (reuse unticked, case flagged, meaning reopened) its row is
 removed, but only while its Review status is still "Needs review"; once the team has set any other status the
-row is theirs and stays. The app never edits a row typed by the team. Every write is preceded by a dated
+row is theirs and stays. The app never edits a row typed by the team, except for one column it owns:
+"Terminology result (app)", which shows the latest terminology sign-off (approved concept, gap or deferred per
+source) for every row whose expression was reviewed in the app, workshop rows included. Every gap is also listed
+on the "Terminology gaps" sheet, which the app rewrites in full; both are recalculated at each sync, so edits
+there are overwritten. Every write is preceded by a dated
 backup and skipped while Excel has the workbook open. A row the team deletes is added again on the next
 sync, so set Review status to Withdrawn rather than deleting it.
 """
@@ -61,6 +65,11 @@ FAMILY_CODES = {"F01": ("Cognitive: Thinking too much", "C"), "F02": ("Sadness, 
                 "F09": ("Other bodily", "Ob"), "F10": ("Risk/safety", "R")}
 APP_CODE_TO_FAMILY = {"C": "F01", "E": "F02", "S": "F05", "Sp": "F06", "Cl": "F07", "Cs": "F08", "Ob": "F09"}
 LANGUAGE_NAMES = {"sw": "Kiswahili", "en": "English"}
+APP_COLUMN = "Terminology result (app)"  # app-owned; not one of the staff columns, added on first use
+GAP_SHEET = "Terminology gaps"
+GAP_HEADERS = ["Idiom ID", "Expression", "Approved meaning", "Vocabulary", "Search terms", "Candidates reviewed",
+               "Reviewer's reason", "Case", "Local concept", "Reviewer", "Date"]
+RESOURCE_NAMES = {"MFOEM": "MFOEM", "MFOMD": "MFOMD", "SNOMED_CT": "SNOMED CT"}
 BACKUPS_KEPT = 30
 _thread_lock = threading.Lock()
 
@@ -104,7 +113,7 @@ def read_workbook(path):
         raise SyncError(f"Workbook has no '{SHEET}' sheet")
     rows = list(book[SHEET].iter_rows(values_only=True))
     header = _header(rows)
-    names = [COLUMNS.get(str(c).strip()) if c else None for c in rows[header]]
+    names = [COLUMNS.get(str(c).strip(), "terminology_result" if str(c).strip() == APP_COLUMN else None) if c else None for c in rows[header]]
     missing = [title for title, key in COLUMNS.items() if key and key not in names]
     if missing:
         raise SyncError(f"{SHEET} sheet is missing columns: {missing}")
@@ -128,7 +137,8 @@ def read_workbook(path):
                         "workshop_dap": cell["workshop_dap"], "origin": cell["origin"], "status": cell["status"],
                         "reviewer_decision": cell["reviewer_decision"], "from_case": cell["source_reference"],
                         "country": cell["country"], "language": cell["language"], "synthetic": cell["origin"] == SYSTEM,
-                        "approval_status": cell["status"], "external_mapping": None})
+                        "approval_status": cell["status"], "external_mapping": None,
+                        "terminology_result": cell.get("terminology_result")})
     ids = [e["id"] for e in entries]
     problems += [f"{i}: duplicate Idiom ID" for i in sorted({i for i in ids if ids.count(i) > 1})]
     if problems:
@@ -184,6 +194,87 @@ def review_rows(app):
     return rows, withdrawn
 
 
+def _latest(reviews, resource, sense_id):
+    current = [m for m in reviews if not m.get("stale") and m["decision"]["resource"] == resource and m["decision"]["sense_id"] == sense_id]
+    return current[-1] if current else None
+
+
+def _outcome(review):
+    x, c = review["decision"], review.get("candidate") or {}
+    if x["action"] == "approve":
+        return f"{str(x['predicate']).split(':')[-1]} {c.get('label', '')} ({x['candidate_id']})".replace("  ", " ")
+    return {"gap": "gap (none fits)", "unresolved": "deferred", "reject": f"rejected {x.get('candidate_id') or ''}".strip()}.get(x["action"], x["action"])
+
+
+def terminology_results(app):
+    """({normalised expression: [one line per signed-off meaning]}, [gap rows without Idiom ID]).
+
+    Uses each case's latest current decision per source for its current local concepts. Test, withdrawn,
+    fixture-mode and simulated cases are left out, as for proposals.
+    """
+    from .pipeline import excluded_case
+    senses = {s["id"]: s for s in app.store.senses()}
+    results, gaps = {}, []
+    for d in app.store.all():
+        if d.get("mode") == "fixture" or excluded_case(d) or not d.get("adjudication"):
+            continue
+        meanings = {h["id"]: h for h in d["adjudication"]["decision"]["meanings"]}
+        for link in d.get("sense_links") or []:
+            sense = senses.get(link["id"])
+            if link.get("stale") or not sense or sense.get("simulated"):
+                continue
+            reviews = {r: _latest(d.get("mapping_reviews") or [], r, link["id"]) for r in RESOURCE_NAMES}
+            if not any(reviews.values()):
+                continue
+            dates = sorted(m["timestamp"][:10] for m in reviews.values() if m)
+            line = " · ".join(f"{name}: {_outcome(reviews[r]) if reviews[r] else 'not signed off'}" for r, name in RESOURCE_NAMES.items())
+            uid = d["source"]["utterance_id"]
+            results.setdefault(normal(sense["source_label"]), []).append(f"{line} [case {uid}, {dates[-1]}]")
+            meaning = meanings.get(link["meaning_id"]) or {}
+            for r, review in reviews.items():
+                if not review or review["decision"]["action"] != "gap":
+                    continue
+                lookup = (d.get("terminology") or {}).get(r) or {}
+                lookup = (lookup.get("by_meaning") or {}).get(link["meaning_id"], lookup)
+                gaps.append({"Expression": sense["source_label"].strip(), "Approved meaning": meaning.get("meaning"),
+                             "Vocabulary": RESOURCE_NAMES[r], "Search terms": ", ".join(lookup.get("queries") or meaning.get("search_terms") or []),
+                             "Candidates reviewed": len(lookup.get("candidates") or []), "Reviewer's reason": review["decision"].get("rationale"),
+                             "Case": uid, "Local concept": link["id"], "Reviewer": (review.get("identity") or {}).get("id"),
+                             "Date": review["timestamp"][:10]})
+    return results, gaps
+
+
+def app_columns(entries, new_rows, removed, results, gaps):
+    """What the app-owned column and gap sheet should hold: ({Idiom ID: text or None}, [gap rows])."""
+    rows = [(e["id"], e["expression"]) for e in entries if e["id"] not in removed] + [(r["Idiom ID"], r["Expression (verbatim)"]) for r in new_rows]
+    column, ids = {}, {}
+    for entry_id, expression in rows:
+        lines = list(dict.fromkeys(line for v in variants(expression) for line in results.get(normal(v), [])))
+        column[entry_id] = " | ".join(lines) or None
+        for v in variants(expression):
+            ids.setdefault(normal(v), []).append(entry_id)
+    sheet = [{"Idiom ID": ", ".join(ids.get(normal(g["Expression"]), [])) or "not in lexicon", **g} for g in gaps]
+    return column, sorted(sheet, key=lambda g: (g["Date"], g["Case"], g["Vocabulary"]))
+
+
+def read_app_columns(path):
+    """The app-owned column and gap sheet as they are in the workbook now."""
+    book = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    rows = list(book[SHEET].iter_rows(values_only=True))
+    header = _header(rows)
+    names = [str(c).strip() if c else None for c in rows[header]]
+    column = {}
+    if APP_COLUMN in names:
+        i = names.index(APP_COLUMN)
+        column = {r[0]: (r[i] if i < len(r) else None) for r in rows[header + 1:] if r and isinstance(r[0], str) and r[0].strip()}
+    gaps = []
+    if GAP_SHEET in book.sheetnames:
+        gap_rows = list(book[GAP_SHEET].iter_rows(values_only=True))
+        start = next((i for i, r in enumerate(gap_rows) if r and r[0] == GAP_HEADERS[0]), None)
+        gaps = [] if start is None else [dict(zip(GAP_HEADERS, r)) for r in gap_rows[start + 1:] if r and r[0]]
+    return column, gaps
+
+
 def proposals(app):
     """Reviewed local concepts that qualify as System proposal rows (whether or not already in the workbook)."""
     return review_rows(app)[0]
@@ -207,8 +298,9 @@ def excel_open(path):
     return (path.parent / ("~$" + path.name)).exists()
 
 
-def edit_rows(path, rows, remove_ids, backup_dir):
-    """Backup, remove the listed Idiom IDs, append rows with the last data row's styling; atomic replace."""
+def edit_rows(path, rows, remove_ids, backup_dir, app_column=None, gaps=None):
+    """Backup, remove the listed Idiom IDs, append rows with the last data row's styling, then (when given) fill the
+    app-owned column and rewrite the gap sheet; atomic replace."""
     path = Path(path)
     backup_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -219,6 +311,14 @@ def edit_rows(path, rows, remove_ids, backup_dir):
     sheet = book[SHEET]
     header = next(r for r in range(1, sheet.max_row + 1) if sheet.cell(r, 1).value == ID_HEADER)
     columns = {sheet.cell(header, c).value: c for c in range(1, sheet.max_column + 1) if sheet.cell(header, c).value}
+    if app_column is not None and APP_COLUMN not in columns:
+        column = max(columns.values()) + 1
+        title = sheet.cell(header, column, APP_COLUMN)
+        title._style = copy(sheet.cell(header, column - 1)._style)
+        sheet.column_dimensions[get_column_letter(column)].width = 60
+        columns[APP_COLUMN] = column
+        if sheet.auto_filter.ref:
+            sheet.auto_filter.ref = f"A{header}:{get_column_letter(column)}{sheet.max_row}"
     for r in sorted((r for r in range(header + 1, sheet.max_row + 1) if sheet.cell(r, 1).value in set(remove_ids)), reverse=True):
         sheet.delete_rows(r)
     last = max(r for r in range(header, sheet.max_row + 1) if sheet.cell(r, 1).value)
@@ -232,6 +332,12 @@ def edit_rows(path, rows, remove_ids, backup_dir):
         for r in range(header + 1, last + len(rows) + 1):
             if sheet.cell(r, 1).value:
                 sheet.cell(r, columns["Normalised key (auto)"], key_formula(expression, r))
+    if app_column is not None:
+        for r in range(header + 1, last + len(rows) + 1):
+            if sheet.cell(r, 1).value:
+                sheet.cell(r, columns[APP_COLUMN], app_column.get(sheet.cell(r, 1).value))
+    if gaps is not None:
+        write_gap_sheet(book, gaps)
     handle, temp = tempfile.mkstemp(prefix="~$sync-", suffix=path.suffix, dir=path.parent)
     os.close(handle)
     try:
@@ -240,6 +346,29 @@ def edit_rows(path, rows, remove_ids, backup_dir):
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
+
+
+def write_gap_sheet(book, gaps):
+    from openpyxl.styles import Font, PatternFill
+    if GAP_SHEET in book.sheetnames:
+        del book[GAP_SHEET]
+    sheet = book.create_sheet(GAP_SHEET, index=1)
+    sheet["A1"] = "Terminology gaps: where no concept in a vocabulary fits a reviewed expression"
+    sheet["A1"].font = Font(bold=True, size=14)
+    sheet["A2"] = ("Written by the review app at every sync from the latest sign-offs; edits here are overwritten. A gap is a "
+                   "finding: the vocabulary does not describe this local expression of distress. Idiom ID is the Lexicon row "
+                   "with the same expression, or 'not in lexicon' when its concept was not approved for reuse.")
+    for column, title in enumerate(GAP_HEADERS, start=1):
+        cell = sheet.cell(4, column, title)
+        cell.font, cell.fill = Font(bold=True, color="FFFFFF"), PatternFill("solid", fgColor="6AA84F")
+    for r, gap in enumerate(gaps, start=5):
+        for column, title in enumerate(GAP_HEADERS, start=1):
+            sheet.cell(r, column, gap.get(title))
+    for letter, width in zip("ABCDEFGHIJK", (22, 30, 40, 12, 40, 11, 60, 18, 22, 14, 11)):
+        sheet.column_dimensions[letter].width = width
+    sheet.freeze_panes = "C5"
+    if gaps:
+        sheet.auto_filter.ref = f"A4:K{4 + len(gaps)}"
 
 
 def write_json(path, entries, workbook, workbook_sha):
@@ -297,11 +426,18 @@ def sync(cfg, app=None, write=True):
         report["proposals_pending"] = [r["Idiom ID"] for r in new]
         report["removals_pending"] = [e["id"] for e in remove]
         report["proposals_removed"] = []
-        if (new or remove) and write:
+        column, gaps = ({}, [])
+        if app:
+            column, gaps = app_columns(entries, new, {e["id"] for e in remove}, *terminology_results(app))
+        now_column, now_gaps = read_app_columns(workbook) if app else ({}, [])
+        stale = bool(app) and ({k: v for k, v in column.items() if v} != {k: v for k, v in now_column.items() if v and k in column} or gaps != now_gaps)
+        report["terminology_gaps"] = len(gaps)
+        if (new or remove or stale) and write:
             if excel_open(workbook):
-                report["warnings"].append(f"{len(new)} proposal(s) to add and {len(remove)} to remove not written: the workbook is open in Excel. They will be applied at the next sync.")
+                report["warnings"].append(f"{len(new)} proposal(s) to add, {len(remove)} to remove and the terminology results not written: the workbook is open in Excel. They will be applied at the next sync.")
             else:
-                edit_rows(workbook, new, [e["id"] for e in remove], backup_dir)
+                edit_rows(workbook, new, [e["id"] for e in remove], backup_dir, column if app else None, gaps if app else None)
+                report["terminology_updated"] = stale
                 report["proposals_added"] = [f"{r['Idiom ID']} ({r['Expression (verbatim)']})" for r in new]
                 report["proposals_removed"] = [f"{e['id']} ({e['expression']}: {withdrawn[e['id']]})" for e in remove]
                 entries = read_workbook(workbook)
@@ -351,6 +487,8 @@ def summary(report):
         parts.append("system proposals removed: " + ", ".join(report["proposals_removed"]))
     if report.get("left_in_place"):
         parts.append("kept: " + ", ".join(report["left_in_place"]))
+    if report.get("terminology_updated"):
+        parts.append(f"terminology results refreshed ({report['terminology_gaps']} gap(s) listed)")
     if report["state"] == "UPDATED" and not parts:
         parts.append("workbook edits picked up")
     parts += report["warnings"]

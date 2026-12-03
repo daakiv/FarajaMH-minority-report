@@ -471,6 +471,8 @@ class App:
             if payload["action"] in ("challenge_meaning", "contest"):
                 self.invalidate(d, "Terminology reviewer challenges meaning or contested relationship")
             self.save_action(d, person, "MAPPING_REVIEW", decision, expected)
+        if not self.store.db.in_transaction:  # inside a sign-off, the sign-off syncs once at the end
+            self.last_workbook_sync = workshop_dictionary.sync_in_background(self.cfg)
         return d
 
     def signoff(self, uid: str, payload: dict, token: str, expected: int) -> dict:
@@ -499,6 +501,8 @@ class App:
                     d = self.mapping(uid, decision, token, d["version"])
                 except (ValueError, KeyError) as exc:
                     raise IntakeError("signoff_" + decision["resource"], str(exc)) from exc
+        # Master workbook: refresh the terminology result column and the gap sheet.
+        self.last_workbook_sync = workshop_dictionary.sync_in_background(self.cfg)
         return d
 
     def flag_case(self, uid: str, payload: dict, token: str, expected: int) -> dict:

@@ -223,3 +223,42 @@ def test_withdrawn_rows_and_recorded_alternatives(cfg, tmp_path):
     cfg["dictionary"] = {"path": str(tmp_path / "d.json")}
     found = evidence(cfg, {"original_text": "sina amani"})
     assert [(e["id"], e["match_type"]) for e in found["entries"]] == [("A", "exact match to one recorded alternative")]
+
+
+def test_signoff_results_and_gaps_are_written_to_the_master(app, sources, master, monkeypatch, tmp_path):
+    book, target = master
+    d, h = curated(app, sources[0])
+    uid, base = sources[0]["utterance_id"], {"sense_id": "FARAJA:test", "evidence_refs": ["E1"]}
+    d = app.mapping(uid, {**base, "resource": "MFOEM", "action": "approve", "candidate_id": "FIXTURE:MFOEM-emotional-pain",
+                          "predicate": "skos:relatedMatch", "rationale": "Fits"}, "token-demo_curator", d["version"])
+    d = app.mapping(uid, {**base, "resource": "MFOMD", "action": "gap", "candidate_id": None, "predicate": None,
+                          "rationale": "MFOMD covers disorders; nothing for this feeling"}, "token-demo_curator", d["version"])
+    original = app.store.get, app.store.senses
+    real_case(app, monkeypatch)
+    report = wd.sync(app.cfg, app)
+    assert report["terminology_updated"] and report["terminology_gaps"] == 1
+    row = sheet_rows(book)[-1]
+    assert row["Idiom ID"] == f"SYSTEM_{uid}"
+    assert row[wd.APP_COLUMN].startswith("MFOEM: relatedMatch ") and "MFOMD: gap (none fits) · SNOMED CT: not signed off [case " + uid in row[wd.APP_COLUMN]
+    # Workshop rows the app has not reviewed stay empty in that column.
+    assert sum(1 for r in sheet_rows(book) if r[wd.APP_COLUMN]) == 1
+    gap_rows = list(openpyxl.load_workbook(book, read_only=True)[wd.GAP_SHEET].iter_rows(min_row=5, values_only=True))
+    gap = dict(zip(wd.GAP_HEADERS, gap_rows[0]))
+    assert len(gap_rows) == 1 and (gap["Idiom ID"], gap["Vocabulary"], gap["Case"]) == (f"SYSTEM_{uid}", "MFOMD", uid)
+    assert gap["Reviewer's reason"].startswith("MFOMD covers disorders") and gap["Search terms"]
+    # The dictionary card shows the earlier result; an unchanged second sync writes nothing.
+    entry = next(e for e in json.loads(target.read_text())["entries"] if e["id"] == f"SYSTEM_{uid}")
+    assert entry["terminology_result"] == row[wd.APP_COLUMN]
+    backups = len(list((tmp_path / "workbook-backups").glob("*.xlsx")))
+    assert wd.sync(app.cfg, app)["state"] == "UNCHANGED"
+    assert len(list((tmp_path / "workbook-backups").glob("*.xlsx"))) == backups
+    # A later decision replaces the gap: the sheet empties and the column follows.
+    monkeypatch.setattr(app.store, "get", original[0])
+    monkeypatch.setattr(app.store, "senses", original[1])
+    d = app.store.get(uid)
+    app.mapping(uid, {**base, "resource": "MFOMD", "action": "unresolved", "candidate_id": None, "predicate": None, "rationale": "Ask a colleague"},
+                "token-demo_curator", d["version"])
+    real_case(app, monkeypatch)  # waits for the decision's own background sync first
+    wd.sync(app.cfg, app)
+    assert "MFOMD: deferred" in sheet_rows(book)[-1][wd.APP_COLUMN]
+    assert list(openpyxl.load_workbook(book, read_only=True)[wd.GAP_SHEET].iter_rows(min_row=5, values_only=True)) == []
