@@ -598,3 +598,6 @@ $('saveCaseStatus').onclick=()=>{clearValidation();const reason=$('caseStatusRea
  catch(e){$('modeBanner').textContent='Mode unknown';$('modeBanner').dataset.kind='unknown'}})();
 $('helpButton').onclick=()=>$('helpDialog').showModal();$('helpClose').onclick=()=>$('helpDialog').close();
 $('helpDialog').addEventListener('click',e=>{if(e.target===$('helpDialog'))$('helpDialog').close()});
+$('glossarySearch').addEventListener('input',()=>{const words=$('glossarySearch').value.trim().toLocaleLowerCase();let shown=0;
+ for(const dt of document.querySelectorAll('.glossary dt')){const dd=dt.nextElementSibling,hit=!words||(dt.textContent+' '+dd.textContent).toLocaleLowerCase().includes(words);dt.hidden=dd.hidden=!hit;shown+=hit}
+ $('glossaryEmpty').hidden=!!shown});

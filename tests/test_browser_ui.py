@@ -104,7 +104,17 @@ def test_welcome_and_about_pages_need_no_sign_in_and_show_no_case_text(app, sour
     assert page.is_visible("#signInForm") and not page.is_visible("#main")
     assert page.inner_text("#modeBanner") == "Demonstration · simulated data"
     page.goto(base + "/about")
-    assert "Why we do not vote" in page.inner_text("body") and page.inner_text("#modeBanner").startswith("Demonstration")
+    assert page.inner_text("#modeBanner").startswith("Demonstration")
+    # The workflow diagram explains each box on click; the example tabs switch panels.
+    page.click(".flowNode[data-node='gaps']")
+    assert page.inner_text("#flowDetail").startswith("Gap register")
+    assert page.get_attribute(".flowNode[data-node='gaps']", "aria-pressed") == "true"
+    assert page.is_visible("#panel-readings") and not page.is_visible("#panel-mapping")
+    page.click("#tab-mapping")
+    assert page.is_visible("#panel-mapping") and not page.is_visible("#panel-readings")
+    page.focus("#tab-mapping")
+    page.keyboard.press("ArrowRight")
+    assert page.is_visible("#panel-readings")
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     assert not page.errors, page.errors
@@ -118,6 +128,13 @@ def test_empty_token_help_and_glossary(app, sources, page):
     assert not page.is_visible("#welcome")
     page.click("#helpButton")
     assert page.is_visible("#helpDialog") and "Gap" in page.inner_text("#helpDialog")
+    page.fill("#glossarySearch", "snomed")
+    assert page.locator(".glossary dt:visible").count() == 1 and page.locator(".glossary dt:visible").inner_text() == "SNOMED CT"
+    page.fill("#glossarySearch", "zzzz")
+    assert page.is_visible("#glossaryEmpty")
+    page.fill("#glossarySearch", "")
+    page.click(".helpSteps summary:has-text('Terminology')")
+    assert page.is_visible(".helpSteps details[open] p")
     page.click("#helpClose")
     assert not page.is_visible("#helpDialog")
     assert not page.errors, page.errors
