@@ -237,3 +237,22 @@ mark{background:var(--highlight)}
 .cmpReading button.useReading.small{grid-column:2;grid-row:1/span 3;margin:0;padding:6px 10px;font-size:14px}
 .cmpNote{margin:8px 0 0;font-size:13.5px;color:var(--ink-soft)}.cmpNote.warn{color:var(--warn);font-weight:600}
 .cmpTableTitle{margin:20px 0 4px;font-size:17px}
+/* Case panel: task queue, collapsible */
+.asideHead{display:flex;justify-content:space-between;align-items:center}
+button.small{padding:4px 10px;font-size:14px}
+body.casesHidden #casePanel{display:none}
+body.casesHidden main{grid-template-columns:1fr}
+.showCases{margin:0 0 10px;padding:6px 12px;font-size:15px}
+.queue button.pinned{border:2px dashed var(--primary)}
+.pinLabel{display:block;font-size:12px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.05em}
+/* Record step: separate status lines */
+.statusList{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:6px}
+.status{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:baseline;padding:8px 12px;border-radius:8px;border-left:4px solid var(--line-strong);background:var(--surface)}
+.status b{white-space:nowrap}.status b::before{display:inline-block;width:1.2em;font-weight:700}
+.status.ok{border-left-color:var(--brand-green)}.status.ok b::before{content:"✓";color:var(--success)}
+.status.warn{border-left-color:var(--brand-yellow);background:var(--warn-softer)}.status.warn b::before{content:"!";color:var(--warn)}
+.status.bad{border-left-color:var(--danger-strong);background:var(--danger-softer)}.status.bad b::before{content:"!";color:var(--danger)}
+.status.todo{border-left-color:var(--line-strong)}.status.todo b::before{content:"○";color:var(--muted)}
+.status.info{border-left-color:var(--primary-line)}.status.info b::before{content:"i";color:var(--primary)}
+#caseProgress.attention{border-color:var(--brand-yellow)!important;background:var(--warn-softer)!important}
+@media(max-width:600px){.status{grid-template-columns:1fr;gap:0}}

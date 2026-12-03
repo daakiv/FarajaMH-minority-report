@@ -167,3 +167,36 @@ def test_model_comparison_shows_every_outcome(app, sources, page, uid, title, ro
     page.locator(".cmpReading button").first.click()
     assert page.is_visible("#meaningStep")
     assert not page.errors, page.errors
+
+
+def test_case_panel_is_a_to_do_queue_and_can_be_hidden(app, sources, page):
+    from conftest import approved_mapping
+    approved_mapping(app, sources[0])            # complete
+    adjudicated(app, sources[1])                 # still needs terminology
+    done, todo = sources[0]["utterance_id"], sources[1]["utterance_id"]
+    sign_in(page)
+    ids = page.eval_on_selector_all("#queue button[data-id]", "b => b.map(x => x.dataset.id)")
+    assert ids == [todo], "only work still to do is listed by default"
+    assert page.get_attribute("#queueFilter button[aria-pressed=true]", "aria-pressed") == "true"
+    assert page.inner_text("#queueFilter button[aria-pressed=true]").startswith("To do")
+    # A completed case stays reachable, and stays visible while it is open.
+    page.click("#queueFilter button:has-text('Complete')")
+    page.click(f"#queue button[data-id='{done}']")
+    page.wait_for_selector("#workspace:not([hidden])")
+    page.click("#queueFilter button:has-text('To do')")
+    assert page.inner_text(f"#queue button.pinned[data-id='{done}']").startswith(done)
+    # Separate status lines on the Record step.
+    page.click("#stepStrip .step-chip[data-pane='termStep']")  # deferred sources used to crash the page here
+    assert "deferred" in page.inner_text("#candidateResults")
+    page.click("#stepStrip .step-chip[data-pane='recordStep']")
+    labels = page.eval_on_selector_all("#caseProgress .status b", "b => b.map(x => x.textContent)")
+    assert labels == ["Meaning", "Terminology", "Safety", "Models", "Export"]
+    # Hiding the case list gives the review the full width, and is remembered.
+    page.click("#toggleCases")
+    assert not page.is_visible("#casePanel") and page.is_visible("#showCases")
+    page.reload()
+    page.wait_for_selector("#showCases:not([hidden])")
+    assert not page.is_visible("#casePanel")
+    page.click("#showCases")
+    assert page.is_visible("#casePanel")
+    assert not page.errors, page.errors

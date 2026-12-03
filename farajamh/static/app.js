@@ -10,16 +10,19 @@ function lookupLabel(x){return LOOKUP_LABELS[x]||(x?String(x).replaceAll('_',' '
 const TASK_LABELS={meaning:'Needs meaning review',context:'Needs more context',terminology:'Needs terminology review',done:'Review complete',closed:'Interpretation rejected',not_sampled:'Agreed, not sampled'};
 function queueLabel(i,b){b.replaceChildren(document.createTextNode(i.id));if(i.priority==='PRIORITY'){const p=el('span','Priority',b);p.className='chip bad';p.title='Safety signal or risk wording: review first'}if(i.text){const q=el('span','“'+i.text+'”',b);q.className='qtext';q.title=i.text}el('small',(TASK_LABELS[i.next_task]||stateLabel(i.state))+(i.second_opinion?' · second opinion requested':'')+(i.flag&&i.flag!=='active'?' · '+i.flag:''),b)}
 // Queue filters by next unfinished task (computed on the server from recorded decisions).
-let queueItems=[],queueFilter='all',hideFlagged=true;try{queueFilter=localStorage.getItem('farajaQueueFilter')||'all';hideFlagged=localStorage.getItem('farajaHideFlagged')!=='no'}catch(e){}
+let queueItems=[],queueFilter='todo',hideFlagged=true;try{queueFilter=localStorage.getItem('farajaQueueFilter')||'todo';hideFlagged=localStorage.getItem('farajaHideFlagged')!=='no'}catch(e){}
 const flagged=i=>i.flag&&i.flag!=='active';
-const FILTERS=[['all','All',()=>true],['meaning','Needs meaning',i=>i.next_task==='meaning'],['terminology','Needs terminology',i=>i.next_task==='terminology'],['context','Needs context',i=>i.next_task==='context'],['done','Complete',i=>['done','closed'].includes(i.next_task)],['not_sampled','Not sampled',i=>i.next_task==='not_sampled']];
+const PENDING=['meaning','terminology','context'];
+const FILTERS=[['todo','To do',i=>PENDING.includes(i.next_task)],['all','All',()=>true],['meaning','Needs meaning',i=>i.next_task==='meaning'],['terminology','Needs terminology',i=>i.next_task==='terminology'],['context','Needs context',i=>i.next_task==='context'],['done','Complete',i=>['done','closed'].includes(i.next_task)],['not_sampled','Not sampled',i=>i.next_task==='not_sampled']];
 function renderQueue(){const f=$('queueFilter');f.hidden=false;f.replaceChildren();const s=$('queueSearch');s.hidden=false;const words=s.value.trim().toLocaleLowerCase();
  const shown=queueItems.filter(i=>!(hideFlagged&&flagged(i))&&(!words||(i.id+' '+(i.text||'')).toLocaleLowerCase().includes(words)));for(const [key,label,test] of FILTERS){const n=shown.filter(test).length;if(key!=='all'&&!n&&queueFilter!==key)continue;const b=el('button',label+' ('+n+')',f);b.type='button';b.setAttribute('aria-pressed',String(queueFilter===key));b.onclick=()=>{queueFilter=key;try{localStorage.setItem('farajaQueueFilter',key)}catch(e){}renderQueue()}}
  const test=(FILTERS.find(x=>x[0]===queueFilter)||FILTERS[0])[2];$('queue').replaceChildren();
  // Open priority cases first; otherwise keep the server's order.
  const urgent=i=>i.priority==='PRIORITY'&&!['done','closed'].includes(i.next_task);
  const nFlagged=queueItems.filter(flagged).length;if(nFlagged){const l=el('label','',f);l.className='hideFlagged';const box=document.createElement('input');box.type='checkbox';box.checked=hideFlagged;l.append(box,document.createTextNode('Hide test and withdrawn cases ('+nFlagged+')'));box.onchange=()=>{hideFlagged=box.checked;try{localStorage.setItem('farajaHideFlagged',hideFlagged?'yes':'no')}catch(e){}renderQueue()}}
- shown.filter(test).sort((a,b)=>urgent(b)-urgent(a)).forEach(i=>{const b=el('button','',$('queue'));b.dataset.id=i.id;queueLabel(i,b);b.classList.toggle('current',i.id===dossier?.source.utterance_id);b.onclick=()=>load(i.id)});if(!$('queue').children.length)el('p',words?'No cases match “'+s.value.trim()+'”.':'No cases in this filter.',$('queue')).className='muted'}
+ const list=shown.filter(test).sort((a,b)=>urgent(b)-urgent(a)),open=dossier?.source.utterance_id,pinned=open&&!list.some(i=>i.id===open)?queueItems.find(i=>i.id===open):null;
+ if(pinned){const b=el('button','',$('queue'));b.dataset.id=pinned.id;queueLabel(pinned,b);b.classList.add('current','pinned');el('span','Open now',b).className='pinLabel';b.onclick=()=>load(pinned.id)}
+ list.forEach(i=>{const b=el('button','',$('queue'));b.dataset.id=i.id;queueLabel(i,b);b.classList.toggle('current',i.id===open);b.onclick=()=>load(i.id)});if(!list.length)el('p',words?'No cases match “'+s.value.trim()+'”.':queueFilter==='todo'?'Nothing left to review. Add a new expression, or see Complete.':'No cases in this filter.',$('queue')).className='muted'}
 let toastTimer=null;function toast(text,kind,action){const t=$('toast');clearTimeout(toastTimer);t.replaceChildren();if(kind==='busy')el('span','',t).className='spinner';t.append(document.createTextNode(text));t.className=kind||'';t.hidden=false;
  // With an action the toast stays until used or closed, so a finished background task is not missed.
  if(action){const a=el('button',action.label,t);a.type='button';a.className='toastAction';a.onclick=()=>{t.hidden=true;action.onclick()};const c=el('button','×',t);c.type='button';c.className='toastClose';c.setAttribute('aria-label','Close');c.onclick=()=>t.hidden=true;return}
@@ -192,7 +195,8 @@ function savedDecision(meaningId,resource){
  const live=mine.filter(m=>!m.stale&&m.decision.sense_id===current?.id).at(-1);
  if(live)return {m:live,stale:false};const old=mine.at(-1);return old?{m:old,stale:true}:null}
 function decisionText(m){const x=m.decision,c=m.candidate,target=c?(c.label+' ('+c.id+')'):x.candidate_id||'';
- const what={approve:'approved · '+(relations[x.predicate]||x.predicate).split(':')[0]+' · '+target,gap:'gap recorded (none fits)',unresolved:'deferred',reject:'rejected '+target,challenge_meaning:'meaning reopened'}[x.action]||x.action;
+ // Built only for the decision's own action: deferred and gap decisions have no relationship.
+ const what=x.action==='approve'?'approved · '+String(relations[x.predicate]||x.predicate||'relationship not recorded').split(':')[0]+' · '+target:({gap:'gap recorded (none fits)',unresolved:'deferred',reject:'rejected '+target,challenge_meaning:'meaning reopened'}[x.action]||x.action);
  return what+' · '+(m.timestamp||'').slice(0,10)+(x.rationale?' · “'+x.rationale+'”':'')}
 function renderCandidateResults(){
  const host=$('candidateResults');snapshotSignoff();restoredSignoff=false;host.replaceChildren();host.dataset.key='';
@@ -474,14 +478,23 @@ function chooseStep(d){const task=d.progress?.next_task;showStep(!d.adjudication
 const SAFETY_LABELS={not_flagged:'no concern identified',uncertain:'uncertain — needs assessment',flagged:'concern flagged'};
 const DECISION_LABELS={approve:'relationship approved',gap:'gap recorded (no suitable match)',unresolved:'deferred',reject:'candidate rejected',challenge_meaning:'meaning challenged'};
 // Record screen: what is saved and what is still pending, per meaning and per source.
-function renderProgress(d){const p=d.progress,host=$('caseProgress');host.replaceChildren();if(!p)return;const done=['done','closed'].includes(p.next_task);host.className=done?'done':'pending';
- const TODO={meaning:'meaning review',terminology:'terminology review',context:'more context needed'};el('h3',done?'Review complete':'Still to do: '+(TODO[p.next_task]||p.label.toLowerCase()),host);const ul=el('ul','',host);
- el('li','Meaning: '+(d.adjudication?stateLabel(d.state).replace(/^Meaning /,'').toLowerCase()+' (saved)':'not yet reviewed'),ul);
- el('li','Safety: '+(p.safety?SAFETY_LABELS[p.safety]||p.safety:'not yet assessed'),ul);
- if(p.sources_total)el('li','Terminology: '+p.sources_reviewed+' of '+p.sources_total+' source decisions recorded',ul);
- p.meanings.forEach((m,i)=>{const li=el('li','',ul);el('div',(p.meanings.length>1?'Meaning '+(i+1)+': ':'')+m.meaning,li).className='meta';el('div','Local concept: '+(m.local_concept||'not saved yet'),li).className='meta';const row=el('div','',li);
-  for(const [r,x] of Object.entries(m.sources)){const searchOk=['HITS','NO_RESULTS'].includes(x.search);el('span',r.replace('_CT',' CT')+': '+(x.decision?DECISION_LABELS[x.decision]||x.decision:'not reviewed')+(x.search&&!searchOk?' — '+lookupLabel(x.search)+', rerun the search':''),row).className='src '+(x.decision&&searchOk?'':'coverage-warning')}});
- if(done)el('p','Each decision was saved when you clicked its Save button, as a new numbered version of this case. A local concept can stand without an external match when a gap is recorded.',host).className='muted';
+function renderProgress(d){const p=d.progress,host=$('caseProgress');host.replaceChildren();if(!p)return;const done=['done','closed'].includes(p.next_task);
+ // Separate dimensions: review completion, safety, model run quality and export eligibility are shown apart, each with its own state.
+ const safety=p.safety,safetyOpen=['uncertain','flagged'].includes(safety);host.className=(done?'done':'pending')+(done&&safetyOpen?' attention':'');
+ const TODO={meaning:'meaning review',terminology:'terminology review',context:'more context needed'};
+ el('h3',done?(safetyOpen?'Review complete · safety needs follow-up':'Review complete'):'Still to do: '+(TODO[p.next_task]||p.label.toLowerCase()),host);
+ const status=el('ul','',host);status.className='statusList';
+ const row=(kind,label,text)=>{const li=el('li','',status);li.className='status '+kind;el('b',label,li);el('span',text,li)};
+ row(d.adjudication?'ok':'todo','Meaning',d.adjudication?stateLabel(d.state).replace(/^Meaning /,'').toLowerCase()+' (saved)':'not yet reviewed');
+ if(p.sources_total)row(p.sources_reviewed>=p.sources_total?'ok':'todo','Terminology',p.sources_reviewed+' of '+p.sources_total+' source decisions recorded');
+ row(!safety?'todo':safety==='flagged'?'bad':safety==='uncertain'?'warn':'ok','Safety',safety?SAFETY_LABELS[safety]||safety:'not yet assessed');
+ const c=d.comparison||{},usable=(d.models||[]).filter(r=>r.output).length;
+ row(c.state==='INSUFFICIENT_PARTICIPATION'?'warn':['TIED','NO_MAJORITY','MAJORITY_WITH_DISSENT'].includes(c.state)?'info':'ok','Models',(COMPARISON[c.state]||String(c.state||'not run').toLowerCase().replaceAll('_',' '))+' · '+usable+' of '+(d.models||[]).length+' usable');
+ const x=d.export_readiness;if(x)row(x.status==='BLOCKED'?'warn':x.status==='EXCLUDED'?'info':'ok','Export',x.status==='BLOCKED'?'blocked: '+x.blockers[0]:x.status==='EXCLUDED'?'left out of exports':'ready for final export checks');
+ const ul=el('ul','',host);
+ p.meanings.forEach((m,i)=>{const li=el('li','',ul);el('div',(p.meanings.length>1?'Meaning '+(i+1)+': ':'')+m.meaning,li).className='meta';el('div','Local concept: '+(m.local_concept||'not saved yet'),li).className='meta';const r=el('div','',li);
+  for(const [res,x] of Object.entries(m.sources)){const searchOk=['HITS','NO_RESULTS'].includes(x.search);el('span',res.replace('_CT',' CT')+': '+(x.decision?DECISION_LABELS[x.decision]||x.decision:'not reviewed')+(x.search&&!searchOk?' — '+lookupLabel(x.search)+', rerun the search':''),r).className='src '+(x.decision&&searchOk?'':'coverage-warning')}});
+ if(done)el('p',safetyOpen?'The interpretation and mappings are recorded. The safety signal still needs assessment by the team; it is recorded, not resolved, here.':'Each decision was saved when you clicked its Save button, as a new numbered version of this case. A local concept can stand without an external match when a gap is recorded.',host).className='muted';
  else{const target=p.next_task==='meaning'?'meaningStep':p.next_task==='terminology'?'termStep':null;if(target){const b=el('button','Continue to '+TODO[p.next_task],host);b.type='button';b.onclick=()=>showStep(target)}else if(p.next_task==='context')el('p','Add the requested context below to reopen the review.',host).className='muted'}}
 function updateSaveLabel(){$('saveMeaning').textContent=['approve','multiple'].includes($('outcome').value)?'Save meaning and find concepts':'Save meaning decision'}
 $('outcome').addEventListener('change',updateSaveLabel);for(const id of ['mappingAction','predicate'])$(id).addEventListener('change',()=>setReasonLabel($('mappingReason'),$('mappingAction').value,$('predicate').value));$('toMeaning').onclick=()=>showStep('meaningStep');
@@ -628,7 +641,7 @@ function splitTerms(terms){return [...new Set(terms.flatMap(t=>t.split(TERM_SEPA
 $('stepBack').onclick=()=>{const i=PANES.findIndex(p=>p[0]===currentPane);if(i>0)showStep(PANES[i-1][0])};
 // On the last step, Next moves on to the next case awaiting review, or to adding a new expression.
 let nextCase=null,nextCaseTask='';
-async function prepareNextCase(){nextCase=null;const current=dossier?.source.utterance_id;try{const items=(await api('/api/queue')).items,at=items.findIndex(i=>i.id===current);const next=[...items.slice(at+1),...items.slice(0,Math.max(at,0))].find(i=>['meaning','terminology','context'].includes(i.next_task)&&i.id!==current&&(!i.flag||i.flag==='active'));nextCase=next?.id||null;nextCaseTask=next?TASK_LABELS[next.next_task]:''}catch(e){}if(currentPane!==PANES.at(-1)[0]||showAll())return;$('stepNext').textContent=nextCase?'Next case: '+nextCase:'Add a new expression';stepNext2.textContent=nextCase?'Next case: '+nextCase+' · '+nextCaseTask.toLowerCase():'Add a new expression';$('stepNext').disabled=stepNext2.disabled=false}
+async function prepareNextCase(){nextCase=null;const current=dossier?.source.utterance_id;try{const items=(await api('/api/queue')).items,at=items.findIndex(i=>i.id===current);const pending=[...items.slice(at+1),...items.slice(0,Math.max(at,0))].filter(i=>PENDING.includes(i.next_task)&&i.id!==current&&(!i.flag||i.flag==='active'));const next=pending.find(i=>i.priority==='PRIORITY')||pending[0];nextCase=next?.id||null;nextCaseTask=next?TASK_LABELS[next.next_task]:''}catch(e){}if(currentPane!==PANES.at(-1)[0]||showAll())return;$('stepNext').textContent=nextCase?'Next case: '+nextCase:'Add a new expression';stepNext2.textContent=nextCase?'Next case: '+nextCase+' · '+nextCaseTask.toLowerCase():'Add a new expression';$('stepNext').disabled=stepNext2.disabled=false}
 $('stepNext').onclick=()=>{const i=PANES.findIndex(p=>p[0]===currentPane);if(i<PANES.length-1)return showStep(PANES[i+1][0]);if(nextCase)return load(nextCase);openIntake()};
 stepBack2.onclick=()=>$('stepBack').click();stepNext2.onclick=()=>$('stepNext').click();
 try{$('showAllSteps').checked=localStorage.getItem('farajaShowAllSteps')==='1'}catch(e){}
@@ -645,3 +658,7 @@ $('helpDialog').addEventListener('click',e=>{if(e.target===$('helpDialog'))$('he
 $('glossarySearch').addEventListener('input',()=>{const words=$('glossarySearch').value.trim().toLocaleLowerCase();let shown=0;
  for(const dt of document.querySelectorAll('.glossary dt')){const dd=dt.nextElementSibling,hit=!words||(dt.textContent+' '+dd.textContent).toLocaleLowerCase().includes(words);dt.hidden=dd.hidden=!hit;shown+=hit}
  $('glossaryEmpty').hidden=!!shown});
+// Case panel: hide for more room while reviewing; remembered in this browser.
+function setCasesHidden(hide){document.body.classList.toggle('casesHidden',hide);$('toggleCases').setAttribute('aria-expanded',String(!hide));$('showCases').hidden=!hide;try{localStorage.setItem('farajaCasesHidden',hide?'1':'0')}catch(e){}}
+$('toggleCases').onclick=()=>setCasesHidden(true);$('showCases').onclick=()=>{setCasesHidden(false);$('queueSearch').focus()};
+try{if(localStorage.getItem('farajaCasesHidden')==='1')setCasesHidden(true)}catch(e){}
