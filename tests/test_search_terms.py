@@ -63,9 +63,18 @@ def test_term_check_endpoint(cfg):
         http.server_close()
 
 
-def test_live_config_uses_prompt_v3_with_search_term_rules():
+def test_live_config_uses_prompt_v4_with_negation_and_risk_rules():
     live = config(ROOT / "config.live-test.yaml")
-    assert live["prompt"].endswith("interpret-v3.md")
+    assert live["prompt"].endswith("interpret-v4.md")
+    v3 = (ROOT / "farajamh/prompts/interpret-v3.md").read_text().split("\n", 2)[2]
+    v4 = (ROOT / "farajamh/prompts/interpret-v4.md").read_text()
+    # v4 keeps every v3 instruction and only adds the negation and not-wanting-to-live sections.
+    assert v3.strip() in v4 and v4.startswith("FarajaMH interpretation prompt v4.0")
+    assert '"sipati furaha" is "I get no joy"' in v4 and '"siku hizi" or "sikuhizi" (these days)' in v4
+    assert "never not_flagged" in v4
+
+
+def test_prompt_v3_keeps_v2_and_adds_search_term_rules():
     v2 = (ROOT / "farajamh/prompts/interpret-v2.md").read_text().split("\n", 1)[1]
     v3 = (ROOT / "farajamh/prompts/interpret-v3.md").read_text()
     # v3 keeps every v2 instruction and only adds the search-term rules.
