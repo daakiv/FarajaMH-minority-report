@@ -14,7 +14,7 @@ It extends [The Minority Report](https://github.com/codata/the-minority-report) 
   </a>
 </p>
 
-*Workflow overview. Select the image to see it at full size. The [historical implementation audit](docs/ALIGNMENT.md) (October 2026, against the earlier v9.1 diagram) records what was built and missing at that time. The earlier [detailed diagram](docs/figures/farajamh-workflow-v10.png) is still available.*
+*Workflow overview. Select the image to see it at full size.*
 
 ## The review screen
 
