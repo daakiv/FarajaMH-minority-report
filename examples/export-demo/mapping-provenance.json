@@ -1,0 +1,138 @@
+[
+  {
+    "row": 1,
+    "utterance_id": "SYN02",
+    "dossier_version": 8,
+    "decision": {
+      "candidate": {
+        "active": true,
+        "definition": "Synthetic test concept; not an ontology entity",
+        "exact_label": false,
+        "fixture": true,
+        "id": "FIXTURE:MFOEM-emotional-pain",
+        "iri": "https://example.org/farajamh/fictional-term/MFOEM-emotional-pain",
+        "label": "Fictional emotional pain concept",
+        "lexical_score": 0.5,
+        "matched_queries": [
+          "emotional pain"
+        ],
+        "mismatch_notes": [
+          "Lexical retrieval only; contextual fit and predicate require human review"
+        ],
+        "query": "emotional pain",
+        "rank": 1,
+        "release": "FICTIONAL-2",
+        "synonyms": [
+          "sad",
+          "sadness"
+        ]
+      },
+      "decision": {
+        "action": "approve",
+        "candidate_id": "FIXTURE:MFOEM-emotional-pain",
+        "evidence_refs": [
+          "E1"
+        ],
+        "predicate": "skos:closeMatch",
+        "rationale": "SIMULATED: same emotion, expressed through the body",
+        "resource": "MFOEM",
+        "sense_id": "FARAJA:SIM-moyo-unauma-1"
+      },
+      "identity": {
+        "expertise": [
+          "SIMULATED terminology curator"
+        ],
+        "id": "demo_curator",
+        "locality_familiarity": "SIMULATED Kenya/Tanzania review panel",
+        "roles": [
+          "curator",
+          "terminology"
+        ],
+        "simulated": true
+      },
+      "meaning_decision_hash": "da5061f1f780b31b47417e29094987af955196cd26f925f896fa893f05a78be7",
+      "resource_metadata": {
+        "catalogue_sha256": "6b323ef9fd73a9cad4d212aa8df43c6799420fb06f805e9146f80878a2ff655a",
+        "count": 3,
+        "fixture": true,
+        "release": "FICTIONAL-2",
+        "resource": "MFOEM",
+        "search_method": "SQLite FTS5 labels and synonyms"
+      },
+      "reviewed_version": 5,
+      "sense_version": 1,
+      "stale": false,
+      "timestamp": "2026-12-05T15:36:34.169085+00:00"
+    },
+    "demonstration": true,
+    "curation_notice": "SIMULATED manual-curation workflow, not human-reviewed"
+  },
+  {
+    "row": 2,
+    "utterance_id": "SYN01",
+    "dossier_version": 8,
+    "decision": {
+      "candidate": {
+        "active": true,
+        "definition": "Synthetic test concept; not an ontology entity",
+        "exact_label": false,
+        "fixture": true,
+        "id": "FIXTURE:MFOEM-emotional-pain",
+        "iri": "https://example.org/farajamh/fictional-term/MFOEM-emotional-pain",
+        "label": "Fictional emotional pain concept",
+        "lexical_score": 0.5,
+        "matched_queries": [
+          "emotional pain"
+        ],
+        "mismatch_notes": [
+          "Lexical retrieval only; contextual fit and predicate require human review"
+        ],
+        "query": "emotional pain",
+        "rank": 1,
+        "release": "FICTIONAL-2",
+        "synonyms": [
+          "sad",
+          "sadness"
+        ]
+      },
+      "decision": {
+        "action": "approve",
+        "candidate_id": "FIXTURE:MFOEM-emotional-pain",
+        "evidence_refs": [
+          "E1"
+        ],
+        "predicate": "skos:relatedMatch",
+        "rationale": "SIMULATED: associated emotion, not equivalent",
+        "resource": "MFOEM",
+        "sense_id": "FARAJA:SIM-my-heart-is-burning-1"
+      },
+      "identity": {
+        "expertise": [
+          "SIMULATED terminology curator"
+        ],
+        "id": "demo_curator",
+        "locality_familiarity": "SIMULATED Kenya/Tanzania review panel",
+        "roles": [
+          "curator",
+          "terminology"
+        ],
+        "simulated": true
+      },
+      "meaning_decision_hash": "cb6cd4508492eee8c203e2e753282aa24800cb3e298f24f691b829ca7f1d0ad5",
+      "resource_metadata": {
+        "catalogue_sha256": "6b323ef9fd73a9cad4d212aa8df43c6799420fb06f805e9146f80878a2ff655a",
+        "count": 3,
+        "fixture": true,
+        "release": "FICTIONAL-2",
+        "resource": "MFOEM",
+        "search_method": "SQLite FTS5 labels and synonyms"
+      },
+      "reviewed_version": 5,
+      "sense_version": 1,
+      "stale": false,
+      "timestamp": "2026-12-05T15:36:34.152761+00:00"
+    },
+    "demonstration": true,
+    "curation_notice": "SIMULATED manual-curation workflow, not human-reviewed"
+  }
+]

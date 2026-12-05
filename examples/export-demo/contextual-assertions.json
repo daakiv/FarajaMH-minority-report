@@ -1,0 +1,112 @@
+[
+  {
+    "utterance_id": "SYN01",
+    "source_version": 8,
+    "synthetic": true,
+    "simulated_review": true,
+    "sense_links": [
+      {
+        "id": "FARAJA:SIM-my-heart-is-burning-1",
+        "meaning_id": "h1",
+        "version": 1
+      }
+    ],
+    "qualifiers": {
+      "assertion": "affirmed",
+      "attribution": "self",
+      "event_time": "present",
+      "experiencer": "SYN-person",
+      "setting": "synthetic interview",
+      "utterance_time": "2026-01-01T12:00:00Z"
+    },
+    "adjudicated_meanings": [
+      {
+        "category": "emotional",
+        "counterevidence": [
+          "Alternative readings may remain plausible"
+        ],
+        "cultural_notes": [],
+        "evidence_refs": [
+          "E1"
+        ],
+        "id": "h1",
+        "meaning": "emotional pain",
+        "qualifiers": {
+          "assertion": "affirmed",
+          "attribution": "self",
+          "event_time": "present",
+          "experiencer": "SYN-person",
+          "setting": "synthetic interview",
+          "utterance_time": "2026-01-01T12:00:00Z"
+        },
+        "rationale": "Illustrative fixture reading of E1; not a verified cultural fact.",
+        "search_terms": [
+          "emotional pain"
+        ],
+        "semantic_frame": {
+          "cause": "contextual possibility",
+          "cultural_reading": "not established",
+          "experience": "emotional pain"
+        },
+        "uncertainty": "Constructed unvalidated interpretation"
+      }
+    ],
+    "risk_review_queue": "STANDARD",
+    "omop_concept_id": null
+  },
+  {
+    "utterance_id": "SYN02",
+    "source_version": 8,
+    "synthetic": true,
+    "simulated_review": true,
+    "sense_links": [
+      {
+        "id": "FARAJA:SIM-moyo-unauma-1",
+        "meaning_id": "h1",
+        "version": 1
+      }
+    ],
+    "qualifiers": {
+      "assertion": "affirmed",
+      "attribution": "self",
+      "event_time": "present",
+      "experiencer": "SYN-person",
+      "setting": "synthetic interview",
+      "utterance_time": "2026-01-01T12:00:00Z"
+    },
+    "adjudicated_meanings": [
+      {
+        "category": "emotional",
+        "counterevidence": [
+          "Alternative readings may remain plausible"
+        ],
+        "cultural_notes": [],
+        "evidence_refs": [
+          "E1"
+        ],
+        "id": "h1",
+        "meaning": "emotional pain",
+        "qualifiers": {
+          "assertion": "affirmed",
+          "attribution": "self",
+          "event_time": "present",
+          "experiencer": "SYN-person",
+          "setting": "synthetic interview",
+          "utterance_time": "2026-01-01T12:00:00Z"
+        },
+        "rationale": "Illustrative fixture reading of E1; not a verified cultural fact.",
+        "search_terms": [
+          "emotional pain"
+        ],
+        "semantic_frame": {
+          "cause": "contextual possibility",
+          "cultural_reading": "not established",
+          "experience": "emotional pain"
+        },
+        "uncertainty": "Constructed unvalidated interpretation"
+      }
+    ],
+    "risk_review_queue": "STANDARD",
+    "omop_concept_id": null
+  }
+]

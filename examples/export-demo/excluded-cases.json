@@ -1,0 +1,8 @@
+[
+  {
+    "utterance_id": "SYN03",
+    "dossier_version": 4,
+    "status": "not_ready",
+    "reason": "SYN03: Terminology sign-off incomplete: 0 of 3 source decisions recorded; a meaning has no local concept"
+  }
+]

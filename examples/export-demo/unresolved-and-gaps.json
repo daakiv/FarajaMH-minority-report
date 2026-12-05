@@ -1,0 +1,175 @@
+[
+  {
+    "utterance_id": "SYN01",
+    "state": "ADJUDICATED",
+    "mapping_reviews": [
+      {
+        "candidate": null,
+        "decision": {
+          "action": "unresolved",
+          "candidate_id": null,
+          "evidence_refs": [
+            "E1"
+          ],
+          "predicate": null,
+          "rationale": "SIMULATED deferral: needs a second reviewer",
+          "resource": "MFOMD",
+          "sense_id": "FARAJA:SIM-my-heart-is-burning-1"
+        },
+        "identity": {
+          "expertise": [
+            "SIMULATED terminology curator"
+          ],
+          "id": "demo_curator",
+          "locality_familiarity": "SIMULATED Kenya/Tanzania review panel",
+          "roles": [
+            "curator",
+            "terminology"
+          ],
+          "simulated": true
+        },
+        "meaning_decision_hash": "cb6cd4508492eee8c203e2e753282aa24800cb3e298f24f691b829ca7f1d0ad5",
+        "resource_metadata": {
+          "catalogue_sha256": "6b323ef9fd73a9cad4d212aa8df43c6799420fb06f805e9146f80878a2ff655a",
+          "count": 3,
+          "fixture": true,
+          "release": "FICTIONAL-2",
+          "resource": "MFOMD",
+          "search_method": "SQLite FTS5 labels and synonyms"
+        },
+        "reviewed_version": 6,
+        "sense_version": 1,
+        "stale": false,
+        "timestamp": "2026-12-05T15:36:34.153512+00:00"
+      },
+      {
+        "candidate": null,
+        "decision": {
+          "action": "unresolved",
+          "candidate_id": null,
+          "evidence_refs": [
+            "E1"
+          ],
+          "predicate": null,
+          "rationale": "SIMULATED deferral: needs a second reviewer",
+          "resource": "SNOMED_CT",
+          "sense_id": "FARAJA:SIM-my-heart-is-burning-1"
+        },
+        "identity": {
+          "expertise": [
+            "SIMULATED terminology curator"
+          ],
+          "id": "demo_curator",
+          "locality_familiarity": "SIMULATED Kenya/Tanzania review panel",
+          "roles": [
+            "curator",
+            "terminology"
+          ],
+          "simulated": true
+        },
+        "meaning_decision_hash": "cb6cd4508492eee8c203e2e753282aa24800cb3e298f24f691b829ca7f1d0ad5",
+        "resource_metadata": {
+          "catalogue_sha256": "6b323ef9fd73a9cad4d212aa8df43c6799420fb06f805e9146f80878a2ff655a",
+          "count": 3,
+          "fixture": true,
+          "release": "FICTIONAL-2",
+          "resource": "SNOMED_CT",
+          "search_method": "SQLite FTS5 labels and synonyms"
+        },
+        "reviewed_version": 7,
+        "sense_version": 1,
+        "stale": false,
+        "timestamp": "2026-12-05T15:36:34.154329+00:00"
+      }
+    ]
+  },
+  {
+    "utterance_id": "SYN02",
+    "state": "ADJUDICATED",
+    "mapping_reviews": [
+      {
+        "candidate": null,
+        "decision": {
+          "action": "gap",
+          "candidate_id": null,
+          "evidence_refs": [
+            "E1"
+          ],
+          "predicate": null,
+          "rationale": "SIMULATED: MFOMD has disorder-level concepts only; none describes heart pain as an experience of distress",
+          "resource": "MFOMD",
+          "sense_id": "FARAJA:SIM-moyo-unauma-1"
+        },
+        "identity": {
+          "expertise": [
+            "SIMULATED terminology curator"
+          ],
+          "id": "demo_curator",
+          "locality_familiarity": "SIMULATED Kenya/Tanzania review panel",
+          "roles": [
+            "curator",
+            "terminology"
+          ],
+          "simulated": true
+        },
+        "meaning_decision_hash": "da5061f1f780b31b47417e29094987af955196cd26f925f896fa893f05a78be7",
+        "resource_metadata": {
+          "catalogue_sha256": "6b323ef9fd73a9cad4d212aa8df43c6799420fb06f805e9146f80878a2ff655a",
+          "count": 3,
+          "fixture": true,
+          "release": "FICTIONAL-2",
+          "resource": "MFOMD",
+          "search_method": "SQLite FTS5 labels and synonyms"
+        },
+        "reviewed_version": 6,
+        "sense_version": 1,
+        "stale": false,
+        "timestamp": "2026-12-05T15:36:34.170067+00:00"
+      },
+      {
+        "candidate": null,
+        "decision": {
+          "action": "unresolved",
+          "candidate_id": null,
+          "evidence_refs": [
+            "E1"
+          ],
+          "predicate": null,
+          "rationale": "SIMULATED deferral",
+          "resource": "SNOMED_CT",
+          "sense_id": "FARAJA:SIM-moyo-unauma-1"
+        },
+        "identity": {
+          "expertise": [
+            "SIMULATED terminology curator"
+          ],
+          "id": "demo_curator",
+          "locality_familiarity": "SIMULATED Kenya/Tanzania review panel",
+          "roles": [
+            "curator",
+            "terminology"
+          ],
+          "simulated": true
+        },
+        "meaning_decision_hash": "da5061f1f780b31b47417e29094987af955196cd26f925f896fa893f05a78be7",
+        "resource_metadata": {
+          "catalogue_sha256": "6b323ef9fd73a9cad4d212aa8df43c6799420fb06f805e9146f80878a2ff655a",
+          "count": 3,
+          "fixture": true,
+          "release": "FICTIONAL-2",
+          "resource": "SNOMED_CT",
+          "search_method": "SQLite FTS5 labels and synonyms"
+        },
+        "reviewed_version": 7,
+        "sense_version": 1,
+        "stale": false,
+        "timestamp": "2026-12-05T15:36:34.171115+00:00"
+      }
+    ]
+  },
+  {
+    "utterance_id": "SYN03",
+    "state": "ADJUDICATED",
+    "mapping_reviews": []
+  }
+]

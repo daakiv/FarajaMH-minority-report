@@ -1,0 +1,122 @@
+[
+  {
+    "applicability": {
+      "assertion": "affirmed",
+      "attribution": "self",
+      "conversation": "The synthetic speaker mentions missing a friend; physical discomfort has not been excluded.",
+      "language": "sw",
+      "region_variety": null,
+      "setting": "synthetic interview",
+      "temporal_scope": "present"
+    },
+    "created_at": "2026-12-05T15:36:34.167952+00:00",
+    "cultural_applicability": "SIMULATED: invented example; a literal chest-pain reading must also be considered.",
+    "curator": {
+      "expertise": [
+        "SIMULATED terminology curator"
+      ],
+      "id": "demo_curator",
+      "locality_familiarity": "SIMULATED Kenya/Tanzania review panel",
+      "roles": [
+        "curator",
+        "terminology"
+      ],
+      "simulated": true
+    },
+    "definition": "SIMULATED: emotional pain expressed as the heart hurting.",
+    "english_gloss": "emotional pain",
+    "evidence_refs": [
+      "E1"
+    ],
+    "example_refs": [
+      "SYN02"
+    ],
+    "id": "FARAJA:SIM-moyo-unauma-1",
+    "meaning": {
+      "category": "emotional",
+      "id": "h1",
+      "meaning": "emotional pain",
+      "search_terms": [
+        "emotional pain"
+      ],
+      "semantic_frame": {
+        "cause": "contextual possibility",
+        "cultural_reading": "not established",
+        "experience": "emotional pain"
+      },
+      "uncertainty": "Constructed unvalidated interpretation"
+    },
+    "meaning_decision_hash": "da5061f1f780b31b47417e29094987af955196cd26f925f896fa893f05a78be7",
+    "meaning_id": "h1",
+    "origin_utterance": "SYN02",
+    "owner": "SIMULATED curator",
+    "reuse_approved": true,
+    "review_annotations": null,
+    "sense_id": "FARAJA:SIM-moyo-unauma-1",
+    "simulated": true,
+    "source_label": "Moyo unauma",
+    "status": "APPROVED",
+    "synonyms": [],
+    "version": 1
+  },
+  {
+    "applicability": {
+      "assertion": "affirmed",
+      "attribution": "self",
+      "conversation": "A synthetic speaker discusses a loss and also mentions discomfort after a meal.",
+      "language": "en",
+      "region_variety": null,
+      "setting": "synthetic interview",
+      "temporal_scope": "present"
+    },
+    "created_at": "2026-12-05T15:36:34.151973+00:00",
+    "cultural_applicability": "SIMULATED: invented example; context limits not studied.",
+    "curator": {
+      "expertise": [
+        "SIMULATED terminology curator"
+      ],
+      "id": "demo_curator",
+      "locality_familiarity": "SIMULATED Kenya/Tanzania review panel",
+      "roles": [
+        "curator",
+        "terminology"
+      ],
+      "simulated": true
+    },
+    "definition": "SIMULATED: intense emotional pain described as heat in the heart.",
+    "english_gloss": "emotional pain",
+    "evidence_refs": [
+      "E1"
+    ],
+    "example_refs": [
+      "SYN01"
+    ],
+    "id": "FARAJA:SIM-my-heart-is-burning-1",
+    "meaning": {
+      "category": "emotional",
+      "id": "h1",
+      "meaning": "emotional pain",
+      "search_terms": [
+        "emotional pain"
+      ],
+      "semantic_frame": {
+        "cause": "contextual possibility",
+        "cultural_reading": "not established",
+        "experience": "emotional pain"
+      },
+      "uncertainty": "Constructed unvalidated interpretation"
+    },
+    "meaning_decision_hash": "cb6cd4508492eee8c203e2e753282aa24800cb3e298f24f691b829ca7f1d0ad5",
+    "meaning_id": "h1",
+    "origin_utterance": "SYN01",
+    "owner": "SIMULATED curator",
+    "reuse_approved": true,
+    "review_annotations": null,
+    "sense_id": "FARAJA:SIM-my-heart-is-burning-1",
+    "simulated": true,
+    "source_label": "My heart is burning",
+    "status": "APPROVED",
+    "synonyms": [],
+    "version": 1
+  }
+]

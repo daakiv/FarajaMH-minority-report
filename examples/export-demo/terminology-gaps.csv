@@ -1,0 +1,2 @@
+subject_id,subject_label,utterance_id,expression,terminology,gap_reason,author_id,gap_date
+FARAJA:SIM-moyo-unauma-1,emotional pain,SYN02,,MFOMD,SIMULATED: MFOMD has disorder-level concepts only; none describes heart pain as an experience of distress,reviewer:demo_curator,2026-12-05

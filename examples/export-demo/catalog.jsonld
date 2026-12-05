@@ -1,0 +1,647 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "samplingRate": "cr:samplingRate",
+    "sc": "https://schema.org/",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform"
+  },
+  "@type": "sc:Dataset",
+  "@id": "https://example.org/farajamh/research/mappings/export-demo",
+  "name": "FarajaMH synthetic workflow — SIMULATED NOT FOR RELEASE",
+  "description": "Synthetic research artifacts. Catalog metadata does not establish clinical or cultural validity.",
+  "citeAs": "FarajaMH synthetic software demonstration, prototype 1.0.0; not a validated research dataset.",
+  "creator": {
+    "@type": "sc:Organization",
+    "name": "FarajaMH Minority Report project"
+  },
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "version": "1.0.1",
+  "datePublished": "2026-12-05",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/approved-synthetic.csv",
+      "name": "approved-synthetic.csv",
+      "contentUrl": "approved-synthetic.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "d4a4fb999dfe75f27dab42a22c9bad8941f2f04c6d819c31a019019d1da93ed4"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/approved-mappings.csv",
+      "name": "approved-mappings.csv",
+      "contentUrl": "approved-mappings.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "21ee2045e62caa5a1e4a4ff88294f1c8f6fb7fd9cef6d0ff868f7903d3c8396d"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/local-concepts.csv",
+      "name": "local-concepts.csv",
+      "contentUrl": "local-concepts.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a6d4ff45a5241aaba1054ca8d9f8d9126a82e3eae4875244983a5d2dbe6cd2db"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/terminology-gaps.csv",
+      "name": "terminology-gaps.csv",
+      "contentUrl": "terminology-gaps.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a75b38e5e4ab09ba4906545e51c4ebfc255e0e91eeecdeb560d3cfe43cc28f81"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "file/SIMULATED.mappings.sssom.tsv",
+      "name": "SIMULATED.mappings.sssom.tsv",
+      "contentUrl": "SIMULATED.mappings.sssom.tsv",
+      "encodingFormat": "text/tab-separated-values",
+      "sha256": "3a6fd81bb359347b8acd2ab742a94fb44678005b6552d9fb61f0e240c61ce370"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "records/approved-synthetic.csv",
+      "name": "approved-synthetic",
+      "description": "Synthetic approved workflow artifact; simulated reviews explicitly labelled",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-synthetic.csv/utterance_id",
+          "name": "utterance_id",
+          "description": "Synthetic case identifier",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-synthetic.csv"
+            },
+            "extract": {
+              "column": "utterance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-synthetic.csv/original_text",
+          "name": "original_text",
+          "description": "Original utterance wording, unchanged",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-synthetic.csv"
+            },
+            "extract": {
+              "column": "original_text"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-synthetic.csv/synthetic",
+          "name": "synthetic",
+          "description": "Always true: constructed test data, not patient data",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-synthetic.csv"
+            },
+            "extract": {
+              "column": "synthetic"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "records/approved-mappings.csv",
+      "name": "approved-mappings",
+      "description": "Synthetic approved workflow artifact; simulated reviews explicitly labelled",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/subject_id",
+          "name": "subject_id",
+          "description": "Local FarajaMH concept (curated meaning) being mapped",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "subject_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/object_id",
+          "name": "object_id",
+          "description": "External terminology concept identifier",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "object_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/predicate_id",
+          "name": "predicate_id",
+          "description": "SKOS relationship from the local concept to the external concept",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "predicate_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/mapping_justification",
+          "name": "mapping_justification",
+          "description": "How the mapping was made (SEMAPV term)",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "mapping_justification"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/subject_label",
+          "name": "subject_label",
+          "description": "English gloss of the local concept",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "subject_label"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/subject_category",
+          "name": "subject_category",
+          "description": "Idiom family of the local concept, from the workshop coding",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "subject_category"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/object_label",
+          "name": "object_label",
+          "description": "Label of the external concept",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "object_label"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/author_id",
+          "name": "author_id",
+          "description": "Trained reviewer who recorded the decision",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "author_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/mapping_date",
+          "name": "mapping_date",
+          "description": "Date the mapping was approved",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "mapping_date"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/subject_source_version",
+          "name": "subject_source_version",
+          "description": "Version of the local concept",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "subject_source_version"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/object_source",
+          "name": "object_source",
+          "description": "Terminology the external concept comes from",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "object_source"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/object_source_version",
+          "name": "object_source_version",
+          "description": "Release of that terminology",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "object_source_version"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/mapping_tool",
+          "name": "mapping_tool",
+          "description": "Software that recorded the mapping",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "mapping_tool"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/mapping_tool_version",
+          "name": "mapping_tool_version",
+          "description": "Software version",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "mapping_tool_version"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/approved-mappings.csv/comment",
+          "name": "comment",
+          "description": "Reviewer's reason for the relationship",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/approved-mappings.csv"
+            },
+            "extract": {
+              "column": "comment"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "records/local-concepts.csv",
+      "name": "local-concepts",
+      "description": "Synthetic approved workflow artifact; simulated reviews explicitly labelled",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "records/local-concepts.csv/subject_id",
+          "name": "subject_id",
+          "description": "Local FarajaMH concept (curated meaning) being mapped",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/local-concepts.csv"
+            },
+            "extract": {
+              "column": "subject_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/local-concepts.csv/utterance_id",
+          "name": "utterance_id",
+          "description": "Synthetic case identifier",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/local-concepts.csv"
+            },
+            "extract": {
+              "column": "utterance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/local-concepts.csv/expression",
+          "name": "expression",
+          "description": "Expression reviewed in the utterance",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/local-concepts.csv"
+            },
+            "extract": {
+              "column": "expression"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/local-concepts.csv/language",
+          "name": "language",
+          "description": "Language of the utterance",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/local-concepts.csv"
+            },
+            "extract": {
+              "column": "language"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/local-concepts.csv/family_code",
+          "name": "family_code",
+          "description": "Workshop idiom family code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/local-concepts.csv"
+            },
+            "extract": {
+              "column": "family_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/local-concepts.csv/idiom_family",
+          "name": "idiom_family",
+          "description": "Idiom family name",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/local-concepts.csv"
+            },
+            "extract": {
+              "column": "idiom_family"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/local-concepts.csv/dap_categories",
+          "name": "dap_categories",
+          "description": "DAP categories chosen by the reviewer, separated by '; '",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/local-concepts.csv"
+            },
+            "extract": {
+              "column": "dap_categories"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/local-concepts.csv/subject_label",
+          "name": "subject_label",
+          "description": "English gloss of the local concept",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/local-concepts.csv"
+            },
+            "extract": {
+              "column": "subject_label"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "records/terminology-gaps.csv",
+      "name": "terminology-gaps",
+      "description": "Synthetic approved workflow artifact; simulated reviews explicitly labelled",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "records/terminology-gaps.csv/subject_id",
+          "name": "subject_id",
+          "description": "Local FarajaMH concept (curated meaning) being mapped",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/terminology-gaps.csv"
+            },
+            "extract": {
+              "column": "subject_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/terminology-gaps.csv/subject_label",
+          "name": "subject_label",
+          "description": "English gloss of the local concept",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/terminology-gaps.csv"
+            },
+            "extract": {
+              "column": "subject_label"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/terminology-gaps.csv/utterance_id",
+          "name": "utterance_id",
+          "description": "Synthetic case identifier",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/terminology-gaps.csv"
+            },
+            "extract": {
+              "column": "utterance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/terminology-gaps.csv/expression",
+          "name": "expression",
+          "description": "Expression reviewed in the utterance",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/terminology-gaps.csv"
+            },
+            "extract": {
+              "column": "expression"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/terminology-gaps.csv/terminology",
+          "name": "terminology",
+          "description": "Vocabulary that was searched and has no fitting concept",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/terminology-gaps.csv"
+            },
+            "extract": {
+              "column": "terminology"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/terminology-gaps.csv/gap_reason",
+          "name": "gap_reason",
+          "description": "Reviewer's reason why no concept fits",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/terminology-gaps.csv"
+            },
+            "extract": {
+              "column": "gap_reason"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/terminology-gaps.csv/author_id",
+          "name": "author_id",
+          "description": "Trained reviewer who recorded the decision",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/terminology-gaps.csv"
+            },
+            "extract": {
+              "column": "author_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "records/terminology-gaps.csv/gap_date",
+          "name": "gap_date",
+          "description": "Date the gap was recorded",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "file/terminology-gaps.csv"
+            },
+            "extract": {
+              "column": "gap_date"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

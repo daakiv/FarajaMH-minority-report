@@ -75,6 +75,8 @@ People often describe distress in idioms such as *moyo unauma* ("my heart hurts"
 
 The export package (Record step, or `export-sssom` on the command line) holds the SSSOM file, CSV tables including `terminology-gaps.csv`, provenance files and a Croissant `catalog.jsonld`. Each package includes a `README.md` that explains every file; see [Commands](docs/COMMANDS.md) for the full list.
 
+**Sample package:** [examples/export-demo](examples/export-demo/) is a demonstration export built from invented cases with simulated reviewers and fictional terminology. Open its [catalog.jsonld](examples/export-demo/catalog.jsonld) to see the Croissant metadata, which passes the official MLCommons `mlcroissant` validator.
+
 ## Quick start
 
 Requires Python 3.11 or later (tested on 3.13).
