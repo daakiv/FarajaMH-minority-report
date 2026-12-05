@@ -531,9 +531,9 @@ function renderRunSummary(d){
 const SIG_WORDS={experiencer:'who',assertion:'affirmed or negated',event_time:'time'};
 function signatureDiff(a,b){const out=[];if(!a||!b)return out;if(a.category!==b.category)out.push('category ('+categoryLabel(a.category)+' vs '+categoryLabel(b.category)+')');for(const k of Object.keys(SIG_WORDS))if(a.applicability?.[k]!==b.applicability?.[k])out.push(SIG_WORDS[k]+' ('+String(a.applicability?.[k]).replaceAll('_',' ')+' vs '+String(b.applicability?.[k]).replaceAll('_',' ')+')');return out}
 // Comparison overview for every outcome (all agree, majority with minority, tied, no majority, too few readings).
-// Groups come from the server (category + who/negation/time); each model's own wording is shown inside its group.
+// Groups come from the server; how they are formed depends on the configured grouping (c.procedure). Each model's own wording is shown inside its group.
 const VERDICTS={
- UNANIMOUS:['agree','All models agree on the category','Agreement is not approval. Groups are formed by category, so the readings can still differ in meaning; read each one against the context.'],
+ UNANIMOUS:['agree','All models agree','Agreement is not approval. Read each reading against the context.'],
  MAJORITY_WITH_DISSENT:['minority','A majority, with a minority reading kept for review','The minority may be the better reading. Check it against the context before choosing; nothing is decided by vote.'],
  TIED:['split','The models are split evenly','No group has more support than another. Decide from the context and the dictionary evidence.'],
  NO_MAJORITY:['split','The models disagree; no majority','Each group stands alone. Decide from the context and the dictionary evidence.'],
@@ -542,7 +542,9 @@ function renderComparison(host,d){
  const c=d.comparison||{},groups=c.groups||[],major=c.majority_group,runs=d.models||[];
  const usable=runs.filter(r=>r.output),failed=runs.filter(r=>!r.output),sig=id=>c.assignments?.find(a=>a.model===id)?.signature;
  const runOf=id=>runs.find(r=>r.configuration_id===id),signal=id=>runOf(id)?.output?.risk?.signal;
- const [kind,title,advice]=VERDICTS[c.state]||['split',String(c.state||'Comparison').replaceAll('_',' ').toLowerCase(),''];
+ let [kind,title,advice]=VERDICTS[c.state]||['split',String(c.state||'Comparison').replaceAll('_',' ').toLowerCase(),''];
+ const byCategory=String(c.procedure||'').startsWith('category-applicability');
+ if(c.state==='UNANIMOUS')[title,advice]=byCategory?['All models agree on the category','Agreement is not approval. Groups are formed by category, so the readings can still differ in meaning; read each one against the context.']:['All models agree on the meaning and context',advice];
  const box=el('div','',host);box.className='cmp';box.dataset.state=c.state||'';
  const verdict=el('div','',box);verdict.className='cmpVerdict '+kind;verdict.setAttribute('role','note');
  el('strong',title,verdict);el('span',advice,verdict);
@@ -584,7 +586,7 @@ function renderComparison(host,d){
   el('small',r.configuration_id,card).className='cmpModel';el('p','The model replied but did not commit to one reading, so it is not in any group. Its other readings are in the table below.',card).className='cmpNote'}
  for(const r of failed){const card=el('div','',grid);card.className='cmpGroup failed';const head=el('div','',card);head.className='cmpHead';el('span','No usable reading',head).className='cmpRole';
   el('small',r.configuration_id,card).className='cmpModel';el('p',r.failure_reason||String(r.status||'').toLowerCase(),card).className='cmpNote'}
- el('small','Groups are formed by category and who / negation / time, not exact wording. Rate the models and see their full output in the table below.',box).className='muted'}
+ el('small',(byCategory?'Groups are formed by category and who / negation / time, not exact wording.':'Groups are formed by the full meaning frame (experience, cause, cultural reading) and context (who / negation / time); a broad category alone never groups readings.')+' Rate the models and see their full output in the table below.',box).className='muted'}
 function renderModelSummary(d){
  const host=$('modelSummary');host.replaceChildren();const saved=d.adjudication?.guided_review?.model_ratings||{};
  const usable=d.models.filter(r=>r.output).length,c=d.comparison||{},groups=c.groups||[];

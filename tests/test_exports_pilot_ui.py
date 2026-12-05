@@ -19,7 +19,7 @@ def test_sssom_catalog_and_assertion_separation(app, sources, tmp_path):
     exported = export_sssom(app, out, "token-demo_curator", True)
     assert exported["rows"] == 1
     assert validate_sssom(out / "SIMULATED.mappings.sssom.tsv")["rows"] == 1
-    assert validate_catalog(out / "catalog.jsonld")["files"] == 4
+    assert validate_catalog(out / "catalog.jsonld")["files"] == 5
     # Idiom family travels in the standard subject_category slot; DAP only in the joinable concept table.
     row = next(csv.DictReader(io.StringIO("\n".join(l for l in (out / "SIMULATED.mappings.sssom.tsv").read_text().splitlines() if not l.startswith("#"))), delimiter="\t"))
     concept = next(csv.DictReader((out / "local-concepts.csv").open()))
@@ -43,6 +43,32 @@ def test_sssom_catalog_and_assertion_separation(app, sources, tmp_path):
     assert "ManualMappingCuration" not in text and "semapv:UnspecifiedMatching" in text
     (out / "approved-synthetic.csv").write_text("corrupted")
     with pytest.raises(ValueError, match="checksum"): validate_catalog(out / "catalog.jsonld")
+
+
+
+def test_gap_register_and_package_guide(app, sources, tmp_path):
+    from conftest import curated
+    d, h = curated(app, sources[0])
+    uid = sources[0]["utterance_id"]
+    base = {"sense_id": "FARAJA:test", "candidate_id": None, "predicate": None, "evidence_refs": ["E1"]}
+    d = app.mapping(uid, {**base, "resource": "MFOEM", "action": "gap", "rationale": "SIMULATED no emotion concept covers a burning heart"}, "token-demo_curator", d["version"])
+    for resource in ("MFOMD", "SNOMED_CT"):
+        d = app.mapping(uid, {**base, "resource": resource, "action": "unresolved", "rationale": "SIMULATED deferral"}, "token-demo_curator", d["version"])
+    out = tmp_path / "export"
+    assert export_sssom(app, out, "token-demo_curator", True)["gaps"] == 1
+    gaps = list(csv.DictReader((out / "terminology-gaps.csv").open()))
+    assert [(g["subject_id"], g["utterance_id"], g["terminology"]) for g in gaps] == [("FARAJA:test", uid, "MFOEM")]
+    assert gaps[0]["gap_reason"].startswith("SIMULATED no emotion concept") and gaps[0]["author_id"].startswith("reviewer:")
+    catalog = json.loads((out / "catalog.jsonld").read_text())
+    assert "terminology-gaps.csv" in [f["name"] for f in catalog["distribution"]]
+    assert next(csv.DictReader((out / "approved-synthetic.csv").open()))["synthetic"] == "true"
+    # The guide names every file actually in the package, and says it is simulated.
+    guide = (out / "README.md").read_text()
+    assert guide.count("SIMULATED DEMONSTRATION") == 1 and "1 terminology gap(s)" in guide
+    for file in out.iterdir():
+        if file.name != "README.md":
+            assert f"`{file.name}`" in guide, file.name
+    assert "lookup-only.sssom.tsv" not in guide
 
 
 def test_unapproved_rows_never_export(app, sources, tmp_path):

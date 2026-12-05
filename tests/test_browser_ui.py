@@ -141,12 +141,12 @@ def test_empty_token_help_and_glossary(app, sources, page):
 
 
 @pytest.mark.parametrize("uid,title,roles", [
-    ("SYN04", "All models agree on the category", ["all"]),
+    ("SYN04", "All models agree on the meaning and context", ["all"]),
     ("SYN02", "A majority, with a minority reading kept for review", ["majority", "minority"]),
     ("SYN01", "The models are split evenly", ["competing", "competing"]),
     ("SYN03", "The models disagree; no majority", ["competing", "competing", "competing"]),
     ("SYN17", "Too few usable readings to compare", ["competing", "abstained", "failed"]),
-    ("SYN15", "All models agree on the category", ["all", "failed"]),
+    ("SYN15", "All models agree on the meaning and context", ["all", "failed"]),
 ])
 def test_model_comparison_shows_every_outcome(app, sources, page, uid, title, roles):
     app.run(next(s for s in sources if s["utterance_id"] == uid))
@@ -155,6 +155,8 @@ def test_model_comparison_shows_every_outcome(app, sources, page, uid, title, ro
     page.wait_for_selector("#workspace:not([hidden])")
     page.click("#stepStrip .step-chip[data-pane='modelsStep']")
     assert page.inner_text(".cmpVerdict strong") == title
+    # The demo configuration groups by full meaning frame, and the note says so (the live one says category).
+    assert "full meaning frame" in page.inner_text("#modelSummary") and "Groups are formed by category" not in page.inner_text("#modelSummary")
     found = page.eval_on_selector_all(".cmpGroup", "cards => cards.map(c => [...c.classList].find(x => x !== 'cmpGroup'))")
     assert found == roles
     # Every usable model appears once inside a group, with a Use button that fills step 5.

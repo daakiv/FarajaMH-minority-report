@@ -1,0 +1,7 @@
+Edit this FarajaMH workflow infographic with precise restrained refinements. Preserve the landscape 3:2 layout, two columns of four cards (1–4 left, 5–8 right), title, subtitle, forest green and gold palette, typography, numbering, all flow arrows, footer principles, dashed dictionary feedback and research disclaimer.
+Changes:
+1. Inside step 3 replace the hierarchical four-chip icon with exactly THREE separate equal-sized chip icons side by side on the same baseline. No connections between chips, no parent chip. They represent independent peer models.
+2. Remove the bulky green "Continue to review" badge in the centre gutter. Keep the continuous solid 4→5 arrow clearly visible. Put a very small plain "4 → 5" label beside the line, entirely inside the gutter with generous clearance from cards, no badge.
+3. Step 5 body must read exactly: "Group by category and context; keep minority readings visible and flag safety concerns." Keep heading "Compare and route". Fit this legibly within its existing card.
+4. Step 7 body must read exactly: "MFOEM · MFOMD · SNOMED CT" then "Exact, close, broader, narrower or related; gap or defer." Keep heading "Terminology decisions". Use readable type, no overflow.
+All remaining text and elements unchanged. Preserve professional restrained infographic aesthetic and exact spelling.

@@ -200,8 +200,8 @@ def report(app, directory: Path, include_flagged: bool = False) -> dict:
 
 
 MODE_LABELS = {"fixture": ("demo", "Demonstration · simulated data"),
-               "local": ("test", "Local test · invented or de-identified wording only"),
-               "connected": ("pilot", "Pilot testing · invented or de-identified wording only")}
+               "local": ("test", "Local test · invented, synthetic wording only"),
+               "connected": ("pilot", "Pilot testing · invented, synthetic wording only")}
 
 
 def app_version() -> str:

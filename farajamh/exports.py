@@ -22,6 +22,8 @@ FIELDS = ["subject_id", "object_id", "predicate_id", "mapping_justification", "s
 EARLIER_FIELDS = [f for f in FIELDS if f != "subject_category"]
 # One row per exported local concept; joins to the mapping file on subject_id. DAP has no SSSOM slot, so it lives here.
 CONCEPT_FIELDS = ["subject_id", "utterance_id", "expression", "language", "family_code", "idiom_family", "dap_categories", "subject_label"]
+# Terminology gap register: one row per vocabulary with no fitting concept for an exported local concept.
+GAP_FIELDS = ["subject_id", "subject_label", "utterance_id", "expression", "terminology", "gap_reason", "author_id", "gap_date"]
 OBJECT_SOURCES = {"MFOEM": "obo:mfoem.owl", "MFOMD": "obo:mfomd.owl", "SNOMED_CT": "SNOMEDCT:900000000000207008"}
 FIELD_DESCRIPTIONS = {
     "utterance_id": "Synthetic case identifier", "original_text": "Original utterance wording, unchanged", "synthetic": "Always true: constructed test data, not patient data",
@@ -29,10 +31,11 @@ FIELD_DESCRIPTIONS = {
     "predicate_id": "SKOS relationship from the local concept to the external concept", "mapping_justification": "How the mapping was made (SEMAPV term)",
     "subject_label": "English gloss of the local concept", "subject_category": "Idiom family of the local concept, from the workshop coding",
     "expression": "Expression reviewed in the utterance", "language": "Language of the utterance", "family_code": "Workshop idiom family code",
-    "idiom_family": "Idiom family name", "dap_categories": "DAP categories chosen by the reviewer, separated by '; '", "object_label": "Label of the external concept", "author_id": "Trained reviewer who approved the mapping",
+    "idiom_family": "Idiom family name", "dap_categories": "DAP categories chosen by the reviewer, separated by '; '", "object_label": "Label of the external concept", "author_id": "Trained reviewer who recorded the decision",
     "mapping_date": "Date the mapping was approved", "subject_source_version": "Version of the local concept", "object_source": "Terminology the external concept comes from",
     "object_source_version": "Release of that terminology", "mapping_tool": "Software that recorded the mapping", "mapping_tool_version": "Software version",
-    "comment": "Reviewer's reason for the relationship"}
+    "comment": "Reviewer's reason for the relationship", "terminology": "Vocabulary that was searched and has no fitting concept",
+    "gap_reason": "Reviewer's reason why no concept fits", "gap_date": "Date the gap was recorded"}
 
 
 def safe_cell(value):
@@ -248,7 +251,7 @@ def export_sssom(app, directory: Path, token: str, demonstration: bool = False) 
     require(not demonstration or app.cfg["mode"] == "fixture", "Demonstration export only in fixture mode")
     if not demonstration:
         require(app.cfg["mode"] != "fixture" and not person["simulated"], "Fixture/simulated approvals cannot produce a research release")
-    rows, sidecar, assertions, approved_sources, excluded, concepts = [], [], [], [], [], {}
+    rows, sidecar, assertions, approved_sources, excluded, concepts, gaps = [], [], [], [], [], {}, []
     senses = {s["id"]: s for s in app.store.senses()}
     curies = dict(app.cfg["exports"]["curie_map"])
     curies.setdefault("obo", "http://purl.obolibrary.org/obo/")
@@ -342,7 +345,16 @@ def export_sssom(app, directory: Path, token: str, demonstration: bool = False) 
         for link in assertions[-1]["sense_links"]:
             if demonstration or not senses[link["id"]]["simulated"]:
                 concepts.setdefault(link["id"], concept_row(senses[link["id"]], source))
-        approved_sources.append({"utterance_id": source["utterance_id"], "original_text": source["original_text"], "synthetic": "true"})
+        synthetic = source.get("synthetic") is True
+        approved_sources.append({"utterance_id": source["utterance_id"], "original_text": source["original_text"], "synthetic": str(synthetic).lower()})
+        assertions[-1]["synthetic"] = synthetic
+        for mapping in d["mapping_reviews"]:
+            sense = senses.get(mapping["decision"].get("sense_id"))
+            if mapping["stale"] or mapping["decision"]["action"] != "gap" or not sense or not (demonstration or not sense["simulated"]):
+                continue
+            gaps.append({"subject_id": sense["id"], "subject_label": sense["english_gloss"], "utterance_id": source["utterance_id"],
+                "expression": (source.get("expression_span") or {}).get("text", ""), "terminology": mapping["decision"]["resource"].replace("_", " "),
+                "gap_reason": mapping["decision"]["rationale"], "author_id": "reviewer:" + mapping["identity"]["id"], "gap_date": mapping["timestamp"][:10]})
     not_ready = [c["reason"] for c in excluded_cases if c["status"] == "not_ready"]
     require(assertions, "No adjudicated eligible records to export" + ("; left out: " + " | ".join(not_ready) if not_ready else ""))
     directory.mkdir(parents=True)
@@ -384,12 +396,49 @@ def export_sssom(app, directory: Path, token: str, demonstration: bool = False) 
     write_csv(directory / "approved-synthetic.csv", approved_sources, ["utterance_id", "original_text", "synthetic"])
     write_csv(directory / "approved-mappings.csv", rows, FIELDS)
     write_csv(directory / "local-concepts.csv", list(concepts.values()), CONCEPT_FIELDS)
+    write_csv(directory / "terminology-gaps.csv", gaps, GAP_FIELDS)
     write_spreadsheet(directory / "mappings.xlsx", {"Mappings": (rows, FIELDS), "Local concepts": (list(concepts.values()), CONCEPT_FIELDS)})
-    catalog(directory, ["approved-synthetic.csv", "approved-mappings.csv", "local-concepts.csv", path.name], demonstration, app.cfg, version)
+    catalog(directory, ["approved-synthetic.csv", "approved-mappings.csv", "local-concepts.csv", "terminology-gaps.csv", path.name], demonstration, app.cfg, version)
+    write_guide(directory, path.name, demonstration, version, len(rows), len(gaps), bool(lookup_rows) and not include_lookup)
     with app.store.transaction():
         app.store.event(person["id"], "DEMONSTRATION_EXPORT" if demonstration else "RELEASE_EXPORT", str(directory),
             {"mapping_rows": len(rows), "mapping_set_version": version, "content_digest": digest([sidecar, excluded]), "excluded_mappings": excluded, "lookup_only_rows": len(lookup_rows), "excluded_cases": excluded_cases, "versions": {d["source"]["utterance_id"]: d["version"] for d in dossiers}, "validation": validation})
-    return {"path": str(path), "rows": len(rows), "excluded_mappings": len(excluded), "mappings_left_out": sum(not e.get("included_for_testing") for e in excluded), "lookup_only_rows": len(lookup_rows), "lookup_only_included": include_lookup, "lookup_only_validation": lookup_validation and "SSSOM 1.0 profile passed", "excluded_cases": len(excluded_cases), "not_ready_cases": len(not_ready), "exclusion_report": str(directory / "excluded-mappings.json"), "demonstration": demonstration, "validation": "SSSOM 1.0 profile and local Croissant profile passed"}
+    return {"path": str(path), "rows": len(rows), "excluded_mappings": len(excluded), "mappings_left_out": sum(not e.get("included_for_testing") for e in excluded), "lookup_only_rows": len(lookup_rows), "lookup_only_included": include_lookup, "lookup_only_validation": lookup_validation and "SSSOM 1.0 profile passed", "excluded_cases": len(excluded_cases), "not_ready_cases": len(not_ready), "exclusion_report": str(directory / "excluded-mappings.json"), "gaps": len(gaps), "demonstration": demonstration, "validation": "SSSOM 1.0 profile and local Croissant profile passed"}
+
+
+PACKAGE_FILES = [
+    ("{sssom}", "Main result: reviewed links from FarajaMH local concepts to MFOEM, MFOMD and SNOMED CT, in SSSOM 1.0 (one row per link)."),
+    ("approved-mappings.csv", "The same links as a CSV table."),
+    ("mappings.xlsx", "Reading copy for the team: the links and the local concepts as Excel sheets. Not part of the catalogued dataset."),
+    ("local-concepts.csv", "One row per local concept: the reviewed meaning, its expression, language, idiom family and DAP categories. Joins to the links on subject_id."),
+    ("terminology-gaps.csv", "Terminology gap register: vocabularies that were searched and have no fitting concept, with the reviewer's reason."),
+    ("approved-synthetic.csv", "The approved expressions: case identifier and original wording, unchanged."),
+    ("catalog.jsonld", "Croissant 1.0 metadata describing the catalogued files, their columns, checksums and licence, for dataset portals and ML tools."),
+    ("mapping-provenance.json", "For each link: the case, the full decision, who made it and when."),
+    ("contextual-assertions.json", "For each case: its context qualifiers (who, negation, time), the approved meanings, the safety queue and the local concepts used."),
+    ("ckb.json", "The full reusable meaning records (the knowledge base): definitions, cultural and contextual limits, owner and version."),
+    ("unresolved-and-gaps.json", "Every terminology decision that is not an approval (gaps, deferrals, rejections), for every case, including cases not exported."),
+    ("excluded-mappings.json", "Approved links left out of the main file, and why (for example, a lookup-only target)."),
+    ("excluded-cases.json", "Cases left out of this export, and why (test, withdrawn or not ready)."),
+    ("lookup-only.sssom.tsv", "Links to targets from a public lookup service rather than a licensed release. Test use only; not covered by the dataset licence."),
+]
+
+
+def write_guide(directory: Path, sssom_name: str, demonstration: bool, version: str, links: int, gaps: int, lookup_file: bool):
+    """A plain-language guide to the package, so a reader who opens the folder knows what each file is."""
+    lines = ["# FarajaMH Minority Report export", ""]
+    if demonstration:
+        lines += ["**SIMULATED DEMONSTRATION. NOT FOR RELEASE.** Reviews and terminology in this package are simulated.", ""]
+    lines += [f"Version {version} · {links} reviewed link(s) · {gaps} terminology gap(s).", "",
+        "Research prototype output. A mapping is not a diagnosis, and the package does not establish clinical or cultural validity.", "",
+        "| File | What it contains |", "|---|---|"]
+    for name, text in PACKAGE_FILES:
+        name = name.format(sssom=sssom_name)
+        if name == "lookup-only.sssom.tsv" and not lookup_file:
+            continue
+        lines.append(f"| `{name}` | {text} |")
+    lines += ["", "`catalog.jsonld` lists the CSV and SSSOM files with SHA-256 checksums; a changed file no longer matches its checksum."]
+    (directory / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 LOOKUP_ONLY_LICENSE = "https://www.snomed.org/get-snomed"

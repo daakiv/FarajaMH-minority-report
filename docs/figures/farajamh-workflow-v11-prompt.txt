@@ -1,0 +1,22 @@
+Use case: infographic-diagram.
+Create a polished compact landscape infographic for the FarajaMH research project's README and presentations, approximately 3:2 landscape. White background, forest green headings, warm gold numbered badges and subtle pale green panels. Crisp large readable typography, restrained small flat editorial icons, generous space. No large cartoon people, no decorative title duplication.
+Title: "FarajaMH Minority Report"
+Subtitle: "Independent readings. Human decisions. Cultural context preserved."
+Exactly TWO COLUMNS with FOUR stacked horizontal cards in each. LEFT column has steps 1,2,3,4 top to bottom. RIGHT column has steps 5,6,7,8 top to bottom. Never arrange sequential steps across rows. Column headings: "1–4 · Source and independent readings" and "5–8 · Human review and outputs".
+Use these exact short texts:
+1 "Utterance and context" / "Keep the original wording, language and setting."
+2 "Identify expressions" / "Mark each expression within its full context."
+3 "Independent model readings" / "Each model interprets before seeing dictionary evidence."
+4 "Dictionary evidence" / "Versioned local meanings inform review; they are not votes."
+5 "Compare and route" / "Group by category and context; keep minority readings visible; flag safety concerns."
+6 "Review meaning and safety" / "A trained reviewer decides meaning and assesses safety separately."
+7 "Terminology decisions" / "Sign off MFOEM, MFOMD and SNOMED CT matches; record gaps or defer."
+8 "Record and outputs" / "Save decisions and provenance; export approved mappings."
+Small icon for each: speech bubble, highlighted text, three separate, equal model icons side by side (no hierarchy, no connecting lines), book, comparison branches, reviewer with check, magnifier, record folder.
+Small downward arrows link 1→2→3→4 and 5→6→7→8. Central gutter contains ONE clear solid green connector from the bottom left card 4 up through the gutter to the top right card 5, with arrowhead entering 5. Label this connector with a small, unobtrusive pill "Continue to review" in small text, with clear space around it; it must not crowd the cards. No horizontal row-to-row arrows. If space permits, a subtle dashed feedback line from 8 around outer bottom perimeter to 4 labeled "Proposals → curator approval → dictionary update"; do not overlap any text.
+Bottom single footer band with all three principles readable:
+"Dictionary evidence ≠ model vote"
+"Model agreement ≠ correctness"
+"Concept mapping ≠ diagnosis"
+Tiny but legible final note: "Research prototype · Synthetic illustration · Not a diagnostic or screening tool"
+Prioritize correct spelling, all eight steps, clear ordered flow and compactness. No claims of clinical validation.
