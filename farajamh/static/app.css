@@ -256,4 +256,6 @@ body.casesHidden main{grid-template-columns:1fr}
 .status.info{border-left-color:var(--primary-line)}.status.info b::before{content:"i";color:var(--primary)}
 #caseProgress.attention{border-color:var(--brand-yellow)!important;background:var(--warn-softer)!important}
 @media(max-width:600px){.status{grid-template-columns:1fr;gap:0}}
-#relatedLexicon{border-top:1px solid var(--line);margin-top:20px;padding-top:4px}.relatedEntry{padding:10px 14px;margin:8px 0}.relatedEntry .meta{margin:2px 0}
+#relatedLexicon{border-top:1px solid var(--line);margin-top:20px;padding-top:4px}.relatedList{border:1px solid var(--line);border-radius:8px;overflow:hidden}.relatedEntry{padding:8px 12px;border-bottom:1px solid var(--line);font-size:14.5px}.relatedEntry:last-child{border-bottom:0}.relatedEntry:nth-child(even){background:var(--surface-2)}.relatedEntry .meta{margin:1px 0 0}
+button.secondary.danger{color:var(--danger);border-color:var(--danger-strong)}button.secondary.danger:hover{background:var(--danger-softer)}button.secondary:hover{background:var(--primary-soft)}
+@media(min-width:851px){.queue{max-height:max(240px,calc(100vh - 430px))}}

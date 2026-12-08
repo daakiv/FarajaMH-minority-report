@@ -63,7 +63,7 @@ def meaning_words(text):
     return out
 
 
-def related(cfg, source, meanings, annotations=None, shown=None, limit=8):
+def related(cfg, source, meanings, annotations=None, shown=None, limit=30):
     """Master-lexicon entries whose recorded meaning shares words with a reviewer-approved meaning.
 
     Read from the current dictionary file, not the case's saved snapshot. Different wording is the point:
@@ -111,7 +111,8 @@ def related(cfg, source, meanings, annotations=None, shown=None, limit=8):
                 reasons.append('same category (' + entry.get('family', family) + ')')
             if same_dap:
                 reasons.append('same DAP (' + ', '.join(d.capitalize() for d in same_dap) + ')')
-            found.append({**entry, 'score': score, 'shared_words': shared, 'why': '; '.join(reasons)})
+            found.append({**entry, 'score': score, 'shared_words': shared, 'phrases': phrases, 'same_family': same_family,
+                          'same_dap': same_dap, 'why': '; '.join(reasons)})
         found.sort(key=lambda e: (-e['score'], e['expression'].casefold()))
         groups.append({'meaning_id': h.get('id'), 'meaning': h.get('meaning'), 'total': len(found), 'entries': found[:limit]})
     return {'version': library['version'], 'sha256': file_hash(path), 'matching_version': 'meaning-words-1', 'meanings': groups,
