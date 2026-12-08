@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 from .common import CATEGORY_FAMILIES, ROOT, canonical, require, risk_terms_found, spelling_hints
+from .dictionary import related
 from .pipeline import App
 from .workflow import progress
 from .jobs import Runs, ReviewJobs, export_root, model_availability
@@ -104,6 +105,11 @@ def server(cfg: dict, port: int = 8765):
                     result = app.view(path.rsplit("/", 1)[1], token)
                     result["export_readiness"] = export_readiness(app, result, person, demonstration=cfg["mode"] == "fixture")
                     result["spelling_hints"] = spelling_hints(result["source"]["original_text"])
+                    # After a meaning is saved: master-lexicon entries with a similar recorded meaning in other words.
+                    adjudication, shown = result.get("adjudication"), result.get("dictionary_evidence")
+                    result["related_lexicon"] = related(cfg, result["source"], adjudication["decision"]["meanings"],
+                        (adjudication.get("guided_review") or {}).get("annotations"),
+                        [e["id"] for e in shown.get("entries", [])] if shown else None) if adjudication else None
                 elif mutate and path.startswith("/api/"):
                     require(self.headers.get("Content-Type") == "application/json", "JSON content type required")
                     size = int(self.headers.get("Content-Length", "0"))

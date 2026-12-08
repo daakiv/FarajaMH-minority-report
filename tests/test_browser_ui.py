@@ -202,3 +202,19 @@ def test_case_panel_is_a_to_do_queue_and_can_be_hidden(app, sources, page):
     page.click("#showCases")
     assert page.is_visible("#casePanel")
     assert not page.errors, page.errors
+
+
+def test_saved_meaning_lists_similar_lexicon_entries(app, cfg, sources, page):
+    from farajamh.common import ROOT
+    cfg["dictionary"] = {"path": str(ROOT.parent / "pilot/workshop-dummy/dictionary.json")}
+    adjudicated(app, sources[0])
+    sign_in(page)
+    page.click(f"#queue button[data-id='{sources[0]['utterance_id']}']")
+    page.wait_for_selector("#workspace:not([hidden])")
+    page.click("#stepStrip .step-chip[data-pane='meaningStep']")
+    assert page.is_visible("#relatedLexicon")
+    assert "similar meaning, different words" in page.inner_text("#relatedLexicon")
+    assert "Lexicon version" in page.inner_text("#relatedLexiconList")
+    page.click("#stepStrip .step-chip[data-pane='dictionaryStep']")
+    assert "listed in step 5" in page.inner_text("#dictionaryEvidence")
+    assert not page.errors, page.errors

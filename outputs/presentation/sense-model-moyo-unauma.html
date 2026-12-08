@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One expression, several meanings</title>
+<style>
+  @font-face { font-family: Figtree; src: url("../../farajamh/static/fonts/figtree-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; }
+  :root { --green:#2e6b1f; --leaf:#7bc144; --gold:#fabe2c; --ink:#1b2a20; --muted:#55645a; --pale:#eef6e8; --cream:#fff8e6; --line:#b9cdb0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; font-family: Figtree, system-ui, sans-serif; color:var(--ink); }
+  .page { width:1600px; padding:36px 44px 28px; }
+  h1 { margin:0; font-size:34px; color:var(--green); letter-spacing:-.3px; }
+  .sub { margin:4px 0 22px; font-size:18px; color:var(--muted); }
+  .expr { margin:0 auto; width:760px; border:3px solid var(--green); border-radius:16px; padding:16px 22px; text-align:center; background:var(--pale); }
+  .tag { display:inline-block; font-size:13px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--green); }
+  .expr .big { font-size:34px; font-weight:800; margin:2px 0; }
+  .expr .id, .sense .id { font-family: ui-monospace, Menlo, monospace; font-size:15px; color:var(--muted); }
+  .expr .also { font-size:15px; color:var(--muted); margin-top:6px; }
+  .branch { position:relative; height:54px; }
+  .branch svg { position:absolute; inset:0; }
+  .branch .lbl { position:absolute; top:16px; font-size:14px; font-weight:700; color:var(--green); background:#fff; padding:0 8px; }
+  .senses { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .sense { border:2px solid var(--line); border-radius:16px; overflow:hidden; background:#fff; }
+  .sense header { padding:14px 20px 12px; background:var(--pale); border-bottom:2px solid var(--line); }
+  .sense.s2 header { background:var(--cream); }
+  .sense h2 { margin:2px 0 2px; font-size:24px; }
+  .rows { padding:6px 20px 14px; }
+  .row { display:grid; grid-template-columns:170px 1fr; gap:12px; padding:9px 0; border-bottom:1px dashed #d8e3d2; font-size:16px; line-height:1.35; }
+  .row:last-child { border-bottom:0; }
+  .row b { color:var(--green); font-size:14px; text-transform:uppercase; letter-spacing:.4px; padding-top:2px; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size:14px; background:#f2f5f0; padding:1px 5px; border-radius:4px; }
+  .real { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.5px; color:#fff; background:var(--green); border-radius:4px; padding:1px 6px; margin-left:6px; vertical-align:2px; }
+  .ill { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.5px; color:#6b4b00; background:var(--gold); border-radius:4px; padding:1px 6px; margin-left:6px; vertical-align:2px; }
+  .safety { background:#fff1ef; border-left:5px solid #c4442f; padding:8px 12px; border-radius:6px; font-size:15px; margin-top:4px; }
+  ul.recs { margin:0; padding-left:18px; } ul.recs li { margin:1px 0; }
+  .bottom { display:grid; grid-template-columns:1.25fr 1fr; gap:28px; margin-top:24px; }
+  .panel { border:2px solid var(--line); border-radius:16px; padding:14px 20px 16px; }
+  .panel h3 { margin:0 0 10px; font-size:19px; color:var(--green); }
+  .steps { display:flex; align-items:stretch; gap:8px; }
+  .step { flex:1; background:var(--pale); border-radius:10px; padding:10px 10px; font-size:14.5px; line-height:1.3; }
+  .step strong { display:block; font-size:15.5px; margin-bottom:3px; }
+  .step.gold { background:var(--cream); }
+  .arrow { align-self:center; color:var(--green); font-size:22px; font-weight:800; }
+  pre { margin:0; font-family: ui-monospace, Menlo, monospace; font-size:13.5px; line-height:1.45; background:#f6f8f4; border-radius:10px; padding:10px 14px; white-space:pre; }
+  .k { color:#2e6b1f; } .s { color:#7a4d00; }
+  footer { margin-top:16px; font-size:14px; color:var(--muted); display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>One expression, several meanings: context decides</h1>
+  <p class="sub">Proposed lexicon structure, using WP2's construct codes and real workshop records. Every meaning becomes a FarajaMH local concept (FMHLC).</p>
+
+  <div class="expr">
+    <span class="tag">Expression</span>
+    <div class="big">moyo unauma <span style="font-weight:500;color:var(--muted);font-size:24px">· "my heart hurts"</span></div>
+    <div class="id">FMH-E0042</div>
+    <div class="also">Also recorded as: moyo inauma · moyo uniuma · kumoyo kunjuna (Dholuo) · chembe ya moyo inauma</div>
+  </div>
+
+  <div class="branch">
+    <svg width="1512" height="54" viewBox="0 0 1512 54">
+      <path d="M756 0 V20 H370 V54 M756 20 H1142 V54" fill="none" stroke="#2e6b1f" stroke-width="2.5"/>
+      <path d="M364 46 L370 54 L376 46 M1136 46 L1142 54 L1148 46" fill="none" stroke="#2e6b1f" stroke-width="2.5"/>
+    </svg>
+    <span class="lbl" style="left:500px">has meaning</span>
+    <span class="lbl" style="left:900px">has meaning</span>
+  </div>
+
+  <div class="senses">
+    <section class="sense s1">
+      <header>
+        <span class="tag">Meaning 1</span>
+        <h2>Sad, low, emotional pain</h2>
+        <div class="id">FMHLC-E0042-S1</div>
+      </header>
+      <div class="rows">
+        <div class="row"><b>Construct</b><div><code>DEP-01</code> Depressed mood: sad, down, low or tearful <span class="real">WP2 CODE</span><br><span style="color:var(--muted)">Secondary <code>ANX-P1</code> (a bodily feature of the same meaning, not a second meaning)</span></div></div>
+        <div class="row"><b>When it applies</b><div>After a loss or conflict; with hopelessness or tearfulness <span class="ill">TO CONFIRM</span></div></div>
+        <div class="row"><b>Heard at</b><div><ul class="recs">
+          <li>Morogoro: <code>TZ-CLN-G1-DEP-014</code> "psychological pain"</li>
+          <li>Morogoro: <code>TZ-CLN-G3-DEP-016</code> "emotional distress"</li>
+          <li>Morogoro: <code>TZ-CLN-G2-DEP-020</code> "I am in pain"</li>
+          <li>Kisumu: <code>KE-TBC-RB-DEP-055</code> (Dholuo + Kiswahili)</li>
+          <li>CHP Kenya: <code>KE-CHP-G2-ANX-001</code> "my heart hurts"</li></ul> <span class="real">REAL ROWS</span></div></div>
+        <div class="row"><b>Vocabulary</b><div>Emotion ontology: <i>sadness</i> (related)<br>Mental disease ontology: no fitting concept → recorded <b style="text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)">gap</b> <span class="ill">EXAMPLE</span></div></div>
+      </div>
+    </section>
+
+    <section class="sense s2">
+      <header>
+        <span class="tag">Meaning 2</span>
+        <h2>Racing heart or chest tightness with worry or fear</h2>
+        <div class="id">FMHLC-E0042-S2</div>
+      </header>
+      <div class="rows">
+        <div class="row"><b>Construct</b><div><code>ANX-P1</code> Palpitations, racing heart; chest pain or tightness <span class="real">WP2 CODE</span><br><span style="color:var(--muted)">Secondary <code>DEP-01</code></span></div></div>
+        <div class="row"><b>When it applies</b><div>With "unaenda kasi" (racing); fear, panic, before a feared event <span class="ill">TO CONFIRM</span></div></div>
+        <div class="row"><b>Heard at</b><div><ul class="recs">
+          <li>Morogoro: <code>TZ-CLN-G3-ANX-002</code> "worry/fear"</li>
+          <li>Morogoro: <code>TZ-CLN-G1-ANX-006</code> "chest pain"</li></ul> <span class="real">REAL ROWS</span></div></div>
+        <div class="row"><b>Vocabulary</b><div>SNOMED CT: <i>palpitations</i> / <i>chest tightness</i> (findings) <span class="ill">EXAMPLE</span></div></div>
+        <div class="safety"><b>Safety question for WP2:</b> a literal, medical chest pain must not be lost. Is it a third meaning with a referral, or a context cue on this one?</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <div class="panel">
+      <h3>How a new conversation uses it</h3>
+      <div class="steps">
+        <div class="step"><strong>1 · Heard</strong>"Moyo unauma, unaenda kasi…" with its context</div>
+        <div class="arrow">→</div>
+        <div class="step"><strong>2 · Cues</strong>The context points to a meaning (here S2)</div>
+        <div class="arrow">→</div>
+        <div class="step"><strong>3 · Reviewer</strong>Confirms the meaning, or finds a new one</div>
+        <div class="arrow">→</div>
+        <div class="step gold"><strong>4 · WP2</strong>A new meaning arrives as <i>Needs review</i> (S3…) and the team decides</div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>How the AI reads one meaning</h3>
+<pre>{ <span class="k">"id"</span>: <span class="s">"FMHLC-E0042-S2"</span>,
+  <span class="k">"expression"</span>: <span class="s">"FMH-E0042"</span>,  <span class="k">"label"</span>: <span class="s">"moyo unauma"</span>,
+  <span class="k">"meaning"</span>: <span class="s">"racing heart or chest tightness with fear"</span>,
+  <span class="k">"primary_construct"</span>: <span class="s">"ANX-P1"</span>, <span class="k">"secondary"</span>: [<span class="s">"DEP-01"</span>],
+  <span class="k">"context_cues"</span>: [<span class="s">"unaenda kasi"</span>, <span class="s">"fear"</span>],
+  <span class="k">"heard_at"</span>: [<span class="s">"TZ-CLN-G3-ANX-002"</span>, <span class="s">"TZ-CLN-G1-ANX-006"</span>],
+  <span class="k">"status"</span>: <span class="s">"Needs review"</span> }</pre>
+    </div>
+  </div>
+
+  <footer>
+    <span><b>REAL ROWS</b> and <b>WP2 CODE</b>: from the WP2 framework workbook. <b>TO CONFIRM</b> and <b>EXAMPLE</b>: illustrative, for WP2 to decide.</span>
+    <span>FarajaMH · research prototype · proposal for discussion</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -256,3 +256,4 @@ body.casesHidden main{grid-template-columns:1fr}
 .status.info{border-left-color:var(--primary-line)}.status.info b::before{content:"i";color:var(--primary)}
 #caseProgress.attention{border-color:var(--brand-yellow)!important;background:var(--warn-softer)!important}
 @media(max-width:600px){.status{grid-template-columns:1fr;gap:0}}
+#relatedLexicon{border-top:1px solid var(--line);margin-top:20px;padding-top:4px}.relatedEntry{padding:10px 14px;margin:8px 0}.relatedEntry .meta{margin:2px 0}

@@ -35,3 +35,31 @@ def test_every_entry_says_where_it_came_from(cfg):
     for e in library['entries']:
         assert e['origin'] in {'Workshop Proposal','Test wording','System proposal'} and e['status'] in {'Proposed','Validated','Rejected'}
         assert e['from_case'] in {'Kisumu','Naivasha','Morogoro'} if e['origin']=='Workshop Proposal' else e['from_case']
+
+
+def test_related_lists_similar_meanings_in_other_words(cfg):
+    from farajamh.dictionary import related
+    cfg['dictionary']={'path':str(ROOT.parent/'pilot/workshop-dummy/dictionary.json')}
+    source={'utterance_id':'KISWA-LIVE-18','original_text':'Nimechoka kabisa','expression_span':{'text':'Nimechoka kabisa'}}
+    meaning={'id':'m1','meaning':'The speaker is experiencing emotional pain and distress.','search_terms':['emotional pain']}
+    group=related(cfg,source,[meaning],{'m1':{'family_code':'E','dap_categories':['Depression']}})['meanings'][0]
+    ids=[e['id'] for e in group['entries']]
+    entry=next(e for e in group['entries'] if e['id']=='DUMMY_DICT_17')                 # same meaning, other words
+    assert 'contains "emotional pain"' in entry['why'] and entry['score']==group['entries'][0]['score']
+    assert 'SYSTEM_KISWA-LIVE-18' not in ids          # the case's own proposal is not offered back to it
+    # One shared word ("distress") counts only with a second signal, here the same DAP.
+    assert 'same DAP (Depression)' in next(e for e in group['entries'] if e['id']=='DUMMY_DICT_08')['why']
+    assert 'DUMMY_DICT_08' not in [e['id'] for e in related(cfg,source,[meaning])['meanings'][0]['entries']]
+    assert all(e['score']>=2 for e in group['entries'])
+    # Entries already matched on wording are listed in step 4, not again here.
+    source={**source,'original_text':'Moyo wangu unauma sana','expression_span':{'text':'Moyo wangu unauma sana'}}
+    assert 'DUMMY_DICT_17' not in [e['id'] for e in related(cfg,source,[meaning])['meanings'][0]['entries']]
+
+
+def test_related_needs_a_meaning_and_ignores_filler_words(cfg):
+    from farajamh.dictionary import related, meaning_words
+    cfg['dictionary']={'path':str(ROOT.parent/'pilot/workshop-dummy/dictionary.json')}
+    assert related(cfg,{'original_text':'x'},[]) is None
+    assert set(meaning_words('The speaker is experiencing a feeling')) == set()
+    assert meaning_words('hopelessness').keys() == meaning_words('hopeless').keys()
+    assert meaning_words('discouragement').keys() != meaning_words('disconnected').keys()
