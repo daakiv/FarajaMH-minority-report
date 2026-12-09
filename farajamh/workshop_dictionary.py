@@ -335,7 +335,8 @@ def edit_rows(path, rows, remove_ids, backup_dir, app_column=None, gaps=None):
     if app_column is not None:
         for r in range(header + 1, last + len(rows) + 1):
             if sheet.cell(r, 1).value:
-                sheet.cell(r, columns[APP_COLUMN], app_column.get(sheet.cell(r, 1).value))
+                # Assigned, not passed to cell(): openpyxl's cell() ignores None, so stale results would never clear.
+                sheet.cell(r, columns[APP_COLUMN]).value = app_column.get(sheet.cell(r, 1).value)
     if gaps is not None:
         write_gap_sheet(book, gaps)
     handle, temp = tempfile.mkstemp(prefix="~$sync-", suffix=path.suffix, dir=path.parent)

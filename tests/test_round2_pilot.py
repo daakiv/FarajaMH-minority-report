@@ -27,6 +27,8 @@ def live(tmp_path, monkeypatch):
     cfg = config(ROOT / "config.live-test.yaml")
     cfg["storage"] = str(tmp_path / "live.sqlite")
     cfg["dictionary"].pop("workbook")  # never sync the real master workbook from a test
+    if not (ROOT / cfg["dictionary"]["path"]).exists():  # real lexicon is kept out of the public repository
+        cfg["dictionary"]["path"] = str(ROOT / "pilot/workshop-dummy/dictionary.json")
     monkeypatch.setenv("FARAJA_DAVID_TOKEN", "token-david")
     return cfg
 

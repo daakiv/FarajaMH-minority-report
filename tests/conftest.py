@@ -15,6 +15,8 @@ def master_files_untouched():
     """Tests must never write the master workbook or the repository dictionary."""
     files = [ROOT / "outputs/workshop-dummy/FarajaMH_Workshop_master_Pack.xlsx", ROOT / "pilot/workshop-dummy/dictionary.json",
              ROOT / "outputs/lexicon/FarajaMH_Lexicon_master.xlsx", ROOT / "pilot/lexicon/dictionary.json"]
+    # The real master lexicon is kept out of the public repository; only check it where it exists.
+    files = [f for f in files if f.exists()]
     before = [f.read_bytes() for f in files]
     yield
     assert [f.read_bytes() for f in files] == before, "A test changed a master workbook or a repository dictionary JSON"

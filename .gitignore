@@ -12,3 +12,9 @@ README.html
 
 # Excel temporary files
 ~$*
+
+# Real workshop lexicon and team working files: never public (kept locally only)
+outputs/lexicon/
+pilot/lexicon/
+outputs/presentation/sense-model-*
+.Rhistory

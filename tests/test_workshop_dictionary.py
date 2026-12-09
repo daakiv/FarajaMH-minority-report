@@ -14,10 +14,16 @@ MASTER = ROOT / "outputs/lexicon/FarajaMH_Lexicon_master.xlsx"
 @pytest.fixture
 def master(cfg, tmp_path):
     """Copies of the master workbook and dictionary JSON, wired into the test config."""
+    if not (MASTER.exists() and (ROOT / "pilot/lexicon/dictionary.json").exists()):
+        pytest.skip("Master lexicon not present (kept out of the public repository)")
     book, target = tmp_path / "book" / MASTER.name, tmp_path / "book" / "dictionary.json"
     book.parent.mkdir()
     shutil.copy(MASTER, book)
     shutil.copy(ROOT / "pilot/lexicon/dictionary.json", target)
+    # Start from a clean copy: the real master carries terminology results and gaps from the live database,
+    # which the empty test database would clear on its first sync.
+    wd.edit_rows(book, [], [], tmp_path / "fixture-backups", {}, [])
+    wd.write_json(target, wd.read_workbook(book), book, wd.sha256(book))
     cfg["dictionary"] = {"path": str(target), "workbook": str(book)}
     return book, target
 
@@ -262,3 +268,14 @@ def test_signoff_results_and_gaps_are_written_to_the_master(app, sources, master
     wd.sync(app.cfg, app)
     assert "MFOMD: deferred" in sheet_rows(book)[-1][wd.APP_COLUMN]
     assert list(openpyxl.load_workbook(book, read_only=True)[wd.GAP_SHEET].iter_rows(min_row=5, values_only=True)) == []
+
+
+def test_stale_terminology_results_are_cleared_once(app, master):
+    # A result the database no longer produces (e.g. a reopened sign-off) is removed, and the next sync is quiet.
+    book, _ = master
+    first = sheet_rows(book)[0]["Idiom ID"]
+    wd.edit_rows(book, [], [], book.parent / "seed", {first: "MFOEM: exactMatch old result [case OLD-1]"}, [])
+    assert wd.read_app_columns(book)[0][first]
+    wd.sync(app.cfg, app)
+    assert not wd.read_app_columns(book)[0].get(first)
+    assert wd.sync(app.cfg, app)["state"] == "UNCHANGED"
