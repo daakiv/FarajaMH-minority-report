@@ -207,3 +207,32 @@ def test_refresh_invalidates_mapping_but_retains_local_concept(app, sources):
     assert all(m['stale'] for m in d['mapping_reviews'])
     assert d['sense_links'] == senses and d['adjudication'] == meaning
     assert app.sense_current(app.store.senses()[0])
+
+
+def test_search_terms_revised_in_terminology_step_keep_meaning_and_concept(app, sources):
+    from conftest import approved_mapping
+    d, h, _ = approved_mapping(app, sources[0])
+    senses, hash_before = copy.deepcopy(d['sense_links']), d['adjudication']['decision_hash']
+    before = list(h['search_terms'])
+    d = app.refresh_terminology('SYN01', {'search_terms': {h['id']: [' emotional  pain ', 'emotional pain', 'sadness']}}, 'token-demo_ke', d['version'])
+    meaning = d['adjudication']['decision']['meanings'][0]
+    assert meaning['search_terms'] == ['emotional pain', 'sadness']                       # tidied and de-duplicated
+    assert d['adjudication']['decision_hash'] == hash_before and d['sense_links'] == senses  # meaning and concept kept
+    assert app.sense_current(app.store.senses()[0]) and d['state'] == 'ADJUDICATED'
+    assert all(m['stale'] for m in d['mapping_reviews'])                                    # sign-offs need renewing
+    revision = d['adjudication']['search_term_revisions'][-1]
+    assert (revision['before'], revision['after'], revision['identity']['id']) == (before, ['emotional pain', 'sadness'], 'demo_ke')
+    by_meaning = d['terminology']['MFOEM']['by_meaning'][h['id']]
+    assert by_meaning['queries'] == ['emotional pain', 'sadness']
+    event = [e for e in app.store.audit() if e['action'] == 'TERMINOLOGY_LOOKUP_REFRESHED'][-1]
+    assert event['body']['decision']['search_terms_revised'] == {h['id']: ['emotional pain', 'sadness']}
+
+
+@pytest.mark.parametrize('terms, message', [([], 'at least one'), ([' '], 'at least one'), (['x'] * 0 + [str(i) for i in range(11)], 'up to 10'), (['a' * 81], 'up to 10')])
+def test_revised_search_terms_are_checked(app, sources, terms, message):
+    from conftest import adjudicated
+    d, h = adjudicated(app, sources[0])
+    with pytest.raises(ValueError, match=message):
+        app.refresh_terminology('SYN01', {'search_terms': {h['id']: terms}}, 'token-demo_ke', d['version'])
+    with pytest.raises(ValueError, match='approved meaning'):
+        app.refresh_terminology('SYN01', {'search_terms': {'meaning-unknown': ['x']}}, 'token-demo_ke', d['version'])

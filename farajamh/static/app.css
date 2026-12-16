@@ -234,7 +234,7 @@ mark{background:var(--highlight)}
 .cmpReading{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .cmpReading .cmpModel{grid-column:1;color:var(--muted)}.cmpReading .cmpMeaning{grid-column:1;font-weight:600}
 .cmpReading .chip{grid-column:1;justify-self:start;margin-top:2px}
-.cmpReading button.useReading.small{grid-column:2;grid-row:1/span 3;margin:0;padding:6px 10px;font-size:14px}
+.cmpReading .toRow{grid-column:1;justify-self:start;margin-top:4px}.ratingRow.flash td{animation:rowFlash 1.6s ease-out}@keyframes rowFlash{0%,30%{background:var(--primary-soft)}100%{background:transparent}}
 .cmpNote{margin:8px 0 0;font-size:13.5px;color:var(--ink-soft)}.cmpNote.warn{color:var(--warn);font-weight:600}
 .cmpTableTitle{margin:20px 0 4px;font-size:17px}
 /* Case panel: task queue, collapsible */
@@ -259,3 +259,5 @@ body.casesHidden main{grid-template-columns:1fr}
 #relatedLexicon{border-top:1px solid var(--line);margin-top:20px;padding-top:4px}.relatedList{border:1px solid var(--line);border-radius:8px;overflow:hidden}.relatedEntry{padding:8px 12px;border-bottom:1px solid var(--line);font-size:14.5px}.relatedEntry:last-child{border-bottom:0}.relatedEntry:nth-child(even){background:var(--surface-2)}.relatedEntry .meta{margin:1px 0 0}
 button.secondary.danger{color:var(--danger);border-color:var(--danger-strong)}button.secondary.danger:hover{background:var(--danger-softer)}button.secondary:hover{background:var(--primary-soft)}
 @media(min-width:851px){.queue{max-height:max(240px,calc(100vh - 430px))}}
+#meaningStep.summaryMode :is(#meaningState,#readingPicker,#meanings,#addMeaning,#meaningForm),#termStep.summaryMode :is(#termState,#termWork,#toMeaning){display:none!important}.doneSummary{border:1px solid var(--line);border-left:4px solid var(--success);border-radius:8px;padding:14px 18px;margin:12px 0 4px;background:#fff}.doneSummary h3{margin:0 0 2px}.doneSummary p{margin:6px 0}.summaryMeaning{background:var(--surface-2);border-radius:6px;padding:10px 12px;margin:10px 0}.summaryText{font-weight:600;margin-top:0!important}.summarySources{margin:6px 0 0;padding-left:18px}.summarySources li{margin:3px 0}.termEditor{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0 12px;background:#fff}.termEditor small{display:block;margin:4px 0}.searchedWhen{margin:-6px 0 8px}
+.ratingVerdict{margin:10px 0 0;padding:8px 10px;background:#fff;border-radius:6px;border:1px solid var(--line)}.ratingVerdict .useReading{margin:0 0 0 6px;display:inline-block}.nextCase{margin-left:0}

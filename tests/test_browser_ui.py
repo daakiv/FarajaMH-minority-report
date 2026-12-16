@@ -159,14 +159,19 @@ def test_model_comparison_shows_every_outcome(app, sources, page, uid, title, ro
     assert "full meaning frame" in page.inner_text("#modelSummary") and "Groups are formed by category" not in page.inner_text("#modelSummary")
     found = page.eval_on_selector_all(".cmpGroup", "cards => cards.map(c => [...c.classList].find(x => x !== 'cmpGroup'))")
     assert found == roles
-    # Every usable model appears once inside a group, with a Use button that fills step 5.
+    # Every usable model appears once inside a group; its link leads to the table, where the reading is used.
     models = app.store.get(uid)["models"]
     in_groups = sum(len(g["models"]) for g in app.store.get(uid)["comparison"]["groups"])
     listed = page.eval_on_selector_all(".cmpReading", "rows => rows.flatMap(r => r.dataset.models.split(','))")
     assert len(listed) == len(set(listed)) == in_groups
     shown = in_groups + page.locator(".cmpGroup.abstained, .cmpGroup.failed").count()
     assert shown == len(models), "every model must appear in the comparison"
-    page.locator(".cmpReading button").first.click()
+    assert page.locator(".cmpReading .useReading").count() == 0, "readings are used from the table only"
+    first = page.locator(".cmpReading").first.get_attribute("data-models").split(",")[0]
+    page.locator(".cmpReading .toRow").first.click()
+    row = page.locator(f".ratingRow[data-model='{first}']")
+    assert "flash" in row.get_attribute("class")
+    row.locator(".useReading").first.click()
     assert page.is_visible("#meaningStep")
     assert not page.errors, page.errors
 
@@ -189,6 +194,8 @@ def test_case_panel_is_a_to_do_queue_and_can_be_hidden(app, sources, page):
     assert page.inner_text(f"#queue button.pinned[data-id='{done}']").startswith(done)
     # Separate status lines on the Record step.
     page.click("#stepStrip .step-chip[data-pane='termStep']")  # deferred sources used to crash the page here
+    assert "deferred" in page.inner_text("#termSummary")  # finished: a summary, the form behind "Change"
+    page.click("#termSummary button")
     assert "deferred" in page.inner_text("#candidateResults")
     page.click("#stepStrip .step-chip[data-pane='recordStep']")
     labels = page.eval_on_selector_all("#caseProgress .status b", "b => b.map(x => x.textContent)")
@@ -217,4 +224,61 @@ def test_saved_meaning_lists_similar_lexicon_entries(app, cfg, sources, page):
     assert "Lexicon version" in page.inner_text("#relatedLexiconList")
     page.click("#stepStrip .step-chip[data-pane='dictionaryStep']")
     assert "listed in step 5" in page.inner_text("#dictionaryEvidence")
+    assert not page.errors, page.errors
+
+
+def test_finished_steps_show_a_summary_and_terms_are_edited_in_step_6(app, sources, page):
+    from conftest import approved_mapping
+    approved_mapping(app, sources[0])
+    adjudicated(app, sources[1])  # one case still to do, so the queue is not empty at sign-in
+    uid = sources[0]["utterance_id"]
+    sign_in(page)
+    page.click("#queueFilter button:has-text('All')")
+    page.click(f"#queue button[data-id='{uid}']")
+    page.wait_for_selector("#workspace:not([hidden])")
+    page.click("#stepStrip .step-chip[data-pane='meaningStep']")
+    assert page.is_visible("#meaningSummary") and not page.is_visible("#meaningForm")
+    assert "Search terms" in page.inner_text("#meaningSummary")
+    page.click("#meaningSummary button")
+    assert page.is_visible("#meaningForm") and not page.is_visible("#meaningSummary")
+    page.click("#stepStrip .step-chip[data-pane='termStep']")
+    assert "Sign-off complete" in page.inner_text("#termSummary") and not page.is_visible("#termWork")
+    page.click("#termSummary button")
+    assert page.is_visible(".searchedWhen") and "for:" in page.inner_text(".searchedWhen")
+    page.click("button:has-text('Edit search terms for this meaning')")
+    page.fill(".termEdit", "emotional pain\nsadness")
+    page.click(".saveTerms")
+    page.wait_for_function("() => document.querySelector('.searchedWhen')?.textContent.includes('emotional pain, sadness')")
+    assert page.is_visible("#termWork")  # sign-offs need renewing, so the form is open again
+    assert not page.errors, page.errors
+
+
+def test_ratings_say_which_reading_is_strongest_and_next_case_is_offered(app, sources, page):
+    from conftest import approved_mapping
+    approved_mapping(app, sources[0])
+    adjudicated(app, sources[1])
+    sign_in(page)
+    page.click(f"#queue button[data-id='{sources[1]['utterance_id']}']")
+    page.wait_for_selector("#workspace:not([hidden])")
+    page.click("#stepStrip .step-chip[data-pane='modelsStep']")
+    rows = page.locator(".ratingRow")
+    if rows.count() < 2:
+        pytest.skip("fixture case has fewer than two usable readings")
+    assert not page.is_visible("#ratingVerdict")
+    def rate(i, literal, contextual):
+        rows.nth(i).locator(f"label:has(input[data-key='literal'][value='{literal}'])").click()
+        rows.nth(i).locator(f"label:has(input[data-key='contextual'][value='{contextual}'])").click()
+    rate(0, "partly_correct", "wrong")
+    rate(1, "correct", "correct")
+    strongest = rows.nth(1).get_attribute("data-model")
+    assert page.inner_text("#ratingVerdict").startswith(f"Your ratings: {strongest} is the strongest")
+    page.click("#ratingVerdict button")
+    assert page.is_visible("#meaningStep") and page.locator(".meaningCard").count() >= 1
+    # The finished case offers the next one still to do.
+    page.click("#queueFilter button:has-text('All')")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.click(f"#queue button[data-id='{sources[0]['utterance_id']}']")
+    page.wait_for_function(f"() => document.querySelector('#caseLine')?.textContent.startsWith('{sources[0]['utterance_id']}')")
+    page.click("#stepStrip .step-chip[data-pane='termStep']")
+    assert page.inner_text("#termSummary .nextCase") == f"Next case to do: {sources[1]['utterance_id']}"
     assert not page.errors, page.errors

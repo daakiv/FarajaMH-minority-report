@@ -353,9 +353,14 @@ class App:
         return d
 
     def refresh_terminology(self, uid: str, payload: dict, token: str, expected: int) -> dict:
-        """Rerun every source, or only the sources named (for example one that failed)."""
+        """Rerun every source, or only the sources named (for example one that failed).
+
+        With `search_terms` ({meaning ID: [terms]}) the terms of those meanings are revised first, in the same save.
+        Search terms only steer retrieval: the meaning decision, its hash and the local concept stay as they are,
+        the revision is kept in the record and audit, and earlier sign-offs for the rerun sources need renewing.
+        """
         person = self.identity(token, "terminology")
-        require(set(payload) <= {"resources"}, "Lookup uses only saved approved meaning search terms")
+        require(set(payload) <= {"resources", "search_terms"}, "Lookup uses only saved approved meaning search terms")
         resources = payload.get("resources", list(RESOURCES))
         require(isinstance(resources, list) and resources and set(resources) <= set(RESOURCES) and len(set(resources)) == len(resources),
             "Choose MFOEM, MFOMD or SNOMED_CT to rerun")
@@ -363,8 +368,10 @@ class App:
         self.check_mode(snapshot)
         require(snapshot["version"] == expected, "Stale version: refresh the dossier")
         require(snapshot["state"] == "ADJUDICATED", "Approve meaning before terminology lookup")
+        revised = self.revised_search_terms(snapshot, payload.get("search_terms"))
+        meanings = [{**h, "search_terms": revised.get(h["id"], h["search_terms"])} for h in snapshot["adjudication"]["decision"]["meanings"]]
         started = monotonic()
-        results = self.resolver.for_meanings(snapshot["adjudication"]["decision"]["meanings"], resources)
+        results = self.resolver.for_meanings(meanings, resources)
         lookup_seconds = round(monotonic() - started, 2)
         with self.store.transaction():
             d = self.store.get(uid)
@@ -372,6 +379,11 @@ class App:
             require(d["version"] == expected, "Stale version: refresh the dossier")
             d["dictionary_evidence"] = d.get("dictionary_evidence") or dictionary_evidence(self.cfg, d["source"])
             require(d["state"] == "ADJUDICATED", "Approve meaning before terminology lookup")
+            for h in d["adjudication"]["decision"]["meanings"]:
+                if h["id"] in revised and revised[h["id"]] != h["search_terms"]:
+                    d["adjudication"].setdefault("search_term_revisions", []).append({"meaning_id": h["id"], "before": h["search_terms"],
+                        "after": revised[h["id"]], "identity": person, "timestamp": now(), "reviewed_version": expected})
+                    h["search_terms"] = revised[h["id"]]
             queries = sorted({s for h in d["adjudication"]["decision"]["meanings"] for s in h["search_terms"]})
             d.setdefault("dictionary_history", []).append(d.get("dictionary_evidence"))
             d["dictionary_evidence"] = dictionary_evidence(self.cfg, d["source"])
@@ -381,8 +393,27 @@ class App:
                     mapping["stale"] = True
             d["terminology"] = {**d["terminology"], **results}
             d["terminology_lookup"] = {"seconds": lookup_seconds, "resources": resources, "timestamp": now()}
-            self.save_action(d, person, "TERMINOLOGY_LOOKUP_REFRESHED", {"queries": queries, "resources": resources}, expected)
+            self.save_action(d, person, "TERMINOLOGY_LOOKUP_REFRESHED", {"queries": queries, "resources": resources,
+                **({"search_terms_revised": revised} if revised else {})}, expected)
         return d
+
+    @staticmethod
+    def revised_search_terms(d: dict, requested) -> dict:
+        """Validated {meaning ID: terms} for a search-term revision; empty when none was asked for."""
+        if requested is None:
+            return {}
+        ids = {h["id"] for h in d["adjudication"]["decision"]["meanings"]}
+        require(isinstance(requested, dict) and requested and set(requested) <= ids, "Search terms must belong to an approved meaning")
+        revised = {}
+        for meaning_id, terms in requested.items():
+            require(isinstance(terms, list), "Search terms must be a list")
+            cleaned = list(dict.fromkeys(" ".join(str(t).split()) for t in terms if str(t).strip()))
+            if not cleaned:
+                raise field_error("search_terms", "Give at least one search term.")
+            if len(cleaned) > 10 or any(len(t) > 80 for t in cleaned):
+                raise field_error("search_terms", "Use up to 10 search terms of up to 80 characters each.")
+            revised[meaning_id] = cleaned
+        return revised
 
     def curate(self, uid: str, payload: dict, token: str, expected: int) -> dict:
         person = self.identity(token, "curator")
