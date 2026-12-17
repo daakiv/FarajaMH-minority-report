@@ -8,7 +8,7 @@
 <header class="topbar">
  <a class="brand" href="/" aria-label="FarajaMH Minority Report, home"><img class="brandLogo" src="/static/brand/farajamh-logo.png" alt="FarajaMH"><span class="brandApp">Minority Report<small>Multi-model interpretation of idioms of distress</small></span></a>
  <span id="modeBanner" class="modePill" data-kind="">Loading…</span>
- <nav class="topNav" aria-label="Main"><a href="#how">How it works</a><a href="#example">Example</a><a href="#outputs">Outputs</a><a href="/" class="navButton">Sign in</a></nav>
+ <nav class="topNav" aria-label="Main"><a href="#story">The story</a><a href="#how">How it works</a><a href="#example">Example</a><a href="#outputs">Outputs</a><a href="/" class="navButton">Sign in</a></nav>
 </header>
 <main id="content" class="about">
 
@@ -16,8 +16,34 @@
   <p class="eyebrow">FarajaMH · Research prototype</p>
   <h1 id="heroTitle">Understanding distress in the words people use</h1>
   <p class="lead">A culturally grounded, AI-assisted approach to interpreting idioms of distress in Kenya and Tanzania: alternative interpretations are preserved, a human expert decides, and local knowledge is linked to standard health vocabularies.</p>
-  <p class="heroActions"><a class="buttonLink" href="#how">See how it works</a><a class="buttonLink secondaryLink" href="#example">Try an example</a><a class="textLink" href="/">Sign in to review →</a></p>
+  <p class="heroActions"><a class="buttonLink" href="#story">Read the story</a><a class="buttonLink secondaryLink" href="#how">See how it works</a><a class="textLink" href="/">Sign in to review →</a></p>
   <p class="heroNote"><b>Research prototype</b> · Not a diagnostic or screening tool · Invented, synthetic expressions only</p>
+ </section>
+
+ <section id="story" class="aboutBlock story" aria-labelledby="storyTitle">
+  <div class="exampleHead"><h2 id="storyTitle">The story of one expression</h2><span class="chip">Invented example</span></div>
+  <p class="muted">From the words someone uses to knowledge others can reuse, in six scenes.</p>
+  <ol class="storyboard">
+   <li class="scene"><div class="sceneArt"><div class="bubble"><b>“Damu yangu inachemka”</b><i>My blood is boiling</i></div></div>
+    <p class="sceneWho"><span>1</span>A speaker</p><h3>Distress is said in local words</h3>
+    <p>After a frightening event, someone says their blood is boiling. A form written in clinical English could read this as anger, or miss it altogether.</p></li>
+   <li class="scene"><div class="sceneArt"><div class="miniReadings"><span><small>A</small>Anger</span><span><small>B</small>Fear</span><span><small>C</small>Fear felt in the body</span></div></div>
+    <p class="sceneWho"><span>2</span>Three AI models</p><h3>Each model reads it alone</h3>
+    <p>No model sees the others’ answers. One reads anger, one fear, and one fear felt in the body.</p></li>
+   <li class="scene"><div class="sceneArt"><div class="miniGroups"><span class="maj">Emotional · 2 models</span><span class="min">Bodily · 1 model · kept</span></div></div>
+    <p class="sceneWho"><span>3</span>The comparison</p><h3>The minority reading is kept</h3>
+    <p>Two models agree on an emotion. The bodily reading has less support, but it is not outvoted: it stays in view for a person to weigh.</p></li>
+   <li class="scene"><div class="sceneArt"><ul class="miniChecks"><li>Context: racing heart after a fright</li><li>Ratings favour Model C</li><li>Lexicon: similar idioms checked</li><li class="flag">Safety: uncertain, needs assessment</li></ul></div>
+    <p class="sceneWho human"><span>4</span>A trained reviewer</p><h3>A person decides</h3>
+    <p>The reviewer reads the context, rates each model and checks similar idioms from the workshops. Here the racing heart supports the bodily reading. Safety is judged separately.</p></li>
+   <li class="scene"><div class="sceneArt"><div class="miniLinks"><span><b>MFOEM</b> fear<em>broader</em></span><span><b>MFOMD</b> panic attack<em>related</em></span><span><b>SNOMED CT</b> anxiety<em>broader</em></span></div></div>
+    <p class="sceneWho"><span>5</span>Standard vocabularies</p><h3>Linked to global vocabularies, honestly</h3>
+    <p>No vocabulary has the idiom itself, so each link says how close it is: broader or related, not exact. Where nothing fits, a gap is recorded.</p></li>
+   <li class="scene"><div class="sceneArt"><div class="miniOutputs"><span>Lexicon proposal</span><span>Mapping file</span><span>Gap register</span><span>Model scorecard</span></div></div>
+    <p class="sceneWho"><span>6</span>FarajaMH and others</p><h3>Knowledge that grows and travels</h3>
+    <p>New expressions go back to the team’s lexicon for approval. Mappings, gaps and model ratings are exported in open formats, with who decided and why.</p></li>
+  </ol>
+  <p class="storyLine"><b>In one sentence:</b> local words are read by several AI models, decided by trained people and linked to global standards, without losing the readings the majority missed or the gaps the standards leave.</p>
  </section>
 
  <section class="introCards" aria-label="About">
@@ -81,18 +107,21 @@
   <div role="tabpanel" id="panel-review" aria-labelledby="tab-review" class="tabPanel" hidden>
    <ul class="reviewList">
     <li><b>Context</b><span>A frightening event and a racing heart: a bodily experience of fear, not only an emotion.</span></li>
+    <li><b>Ratings</b><span>The reviewer rates each model’s translation and interpretation. Model C: both correct. Models A and B: translation correct, interpretation partly correct. The app notes that the ratings favour Model C; the reviewer still decides.</span></li>
+    <li><b>Lexicon</b><span>Workshop idioms with a similar meaning in other words are listed as leads to check, not as answers.</span></li>
     <li><b>Decision</b><span>The reviewer could choose Model C's bodily reading, because the context supports it. In another context, anger might fit better.</span></li>
     <li><b>Recorded</b><span>Category: bodily (somatic) · DAP association: anxiety · Safety: uncertain, needs assessment.</span></li>
    </ul>
   </div>
   <div role="tabpanel" id="panel-mapping" aria-labelledby="tab-mapping" class="tabPanel" hidden>
+   <p class="searchLine"><b>Search terms</b> approved by the reviewer: fear, palpitations, anxiety. If the results are poor, the reviewer can change the terms and search again.</p>
    <table class="mapTable"><thead><tr><th>Vocabulary</th><th>Concept</th><th>Relationship</th></tr></thead><tbody>
     <tr><td>MFOEM</td><td>fear · MFOEM:000026</td><td>Broader: wider than the local meaning</td></tr>
     <tr><td>MFOMD</td><td>panic attack · MFOMD:0000136</td><td>Related: associated, not equivalent</td></tr>
     <tr><td>SNOMED CT</td><td>Anxiety · 48694002</td><td>Broader</td></tr>
     <tr><td>Master lexicon</td><td>New expression</td><td>Proposed, “Needs review”</td></tr>
    </tbody></table>
-   <p class="muted">No vocabulary has the idiom itself, so each link is broader or related, never exact. That difference is part of the finding.</p>
+   <p class="muted">No vocabulary has the idiom itself, so each link is broader or related, never exact. That difference is part of the finding. Where no concept fits, the reviewer records a gap with a note, and it is added to the terminology gap register.</p>
   </div>
  </section>
 

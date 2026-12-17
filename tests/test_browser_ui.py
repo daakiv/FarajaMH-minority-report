@@ -105,6 +105,9 @@ def test_welcome_and_about_pages_need_no_sign_in_and_show_no_case_text(app, sour
     assert page.inner_text("#modeBanner") == "Demonstration · simulated data"
     page.goto(base + "/about")
     assert page.inner_text("#modeBanner").startswith("Demonstration")
+    # The storyboard tells one invented case in six scenes, ending with the reviewer and the outputs.
+    assert page.locator("#story .scene").count() == 6
+    assert "A person decides" in page.inner_text("#story") and "Invented example" in page.inner_text("#story")
     # The workflow diagram explains each box on click; the example tabs switch panels.
     page.click(".flowNode[data-node='gaps']")
     assert page.inner_text("#flowDetail").startswith("Gap · terminology gap register")
