@@ -37,6 +37,6 @@ def main():
             runs=fn(cfg,source)
             row={'id':data['utterance_id'],'format':label,'models':[{'model':r['configuration_id'],'status':r['status'],'seconds':round(r['runtime_seconds'],2),'digest':r['provenance'].get('digest'),'failure':r.get('failure_reason') or (r['attempts'][-1].get('validation_error','').splitlines() or [''])[0]} for r in runs]}
             results.append(row);(folder/'measurements.json').write_text(json.dumps(results,indent=2));print(json.dumps(row),flush=True)
-    (ROOT/'docs'/'NOW_MODEL_MEASUREMENTS.json').write_text(json.dumps(results,indent=2))
+    (ROOT/'docs'/'archive'/'NOW_MODEL_MEASUREMENTS.json').write_text(json.dumps(results,indent=2))
 
 if __name__=='__main__':main()

@@ -20,7 +20,7 @@ def main():
     print('Fresh temporary test directory: '+str(folder),flush=True)
     d=app.run(source,progress=lambda event:print(json.dumps(event),flush=True),actor='david_local')
     summary={'models':[{'id':r['configuration_id'],'status':r['status'],'seconds':r['runtime_seconds'],'digest':r['provenance'].get('digest'),'failure':r.get('failure_reason'),'cultural_note_references':[(n['id'],n['reference']) for h in (r.get('output') or {}).get('hypotheses',[]) for n in h['cultural_notes']]} for r in d['models']],'comparison':d['comparison']['state'],'votes':d['comparison']['counts']['voting']}
-    (ROOT/'docs/REVIEW_FIX_MODEL_CHECK.json').write_text(json.dumps(summary,indent=2))
+    (ROOT/'docs/archive/REVIEW_FIX_MODEL_CHECK.json').write_text(json.dumps(summary,indent=2))
     app.store.db.close()
     print('Updated test page: http://127.0.0.1:8877/ ; isolated-pilot-token',flush=True)
     server(cfg,8877).serve_forever()

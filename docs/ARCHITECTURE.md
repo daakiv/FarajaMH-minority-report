@@ -21,6 +21,6 @@ New-entry and correction proposals from reviewers in steps 6–7 require curator
 
 `pipeline.App.run` now calls `models.interpret` before the existing local-sense lookup. `models.interpret` accepts only configuration and source, not retrieved library entries. Known local senses remain review evidence and never bypass model calls. Prompt/input hashes and empty first-pass reference-version lists remain in model provenance.
 
-Other runtime modules still implement the earlier architecture. [ALIGNMENT.md](ALIGNMENT.md) lists the important gaps, and [WORKFLOW.md](WORKFLOW.md) records the target requirements. [ARCHITECTURE-legacy.md](ARCHITECTURE-legacy.md) preserves the earlier module descriptions and upstream engineering evidence as history, not as an authority for the new process.
+Other runtime modules still implement the earlier architecture. [ALIGNMENT.md](ALIGNMENT.md) lists the important gaps, and [WORKFLOW.md](WORKFLOW.md) records the target requirements. [ARCHITECTURE-legacy.md](archive/ARCHITECTURE-legacy.md) preserves the earlier module descriptions and upstream engineering evidence as history, not as an authority for the new process.
 
 The older mandatory reviewer quorum and distinct arbitrator, knowledge-base bypass policy, mandatory terminology-resource gates, fixed configuration counts and extra export formats must not be read into the infographic. Existing support for a tool or artifact does not make it a required new-process stage.

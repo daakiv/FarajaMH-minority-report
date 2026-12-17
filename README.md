@@ -25,19 +25,27 @@ It extends [The Minority Report](https://github.com/codata/the-minority-report) 
 </p>
 
 <details>
-<summary><strong>Explore model comparison and review status</strong></summary>
+<summary><strong>Explore the review steps</strong></summary>
 
-The models are compared by category and context, not by exact wording. A minority reading stays available, and the reviewer can start from it:
+**Model comparison.** Readings are grouped by meaning and context, not by exact wording. A minority reading stays in view, and once the reviewer rates the models, the app says which reading the ratings favour:
 
-![Model comparison: a majority reading and a minority reading kept for review](docs/screenshots/model-comparison.png)
+![Model comparison: a majority reading, a minority reading kept for review, and the reviewer's ratings](docs/screenshots/model-comparison.png)
 
-Each case ends with a separate status for meaning, terminology, safety, models and export:
+**Meaning decision.** A finished decision shows as a short summary. Below it, the master lexicon lists entries with a similar meaning in different words, as leads for the reviewer:
+
+![Saved meaning decision with similar-meaning entries from the lexicon](docs/screenshots/meaning-summary.png)
+
+**Terminology sign-off.** The local concept and the decision for each vocabulary, with the next case to do:
+
+![Completed terminology sign-off for MFOEM, MFOMD and SNOMED CT](docs/screenshots/terminology-summary.png)
+
+**Record.** Each case ends with a separate status for meaning, terminology, safety, models and export:
 
 ![Record step: review status per area](docs/screenshots/record-status.png)
 
 </details>
 
-*Screenshots are from demonstration mode, which uses invented cases and fictional terminology.*
+*Screenshots are from demonstration mode, which uses invented cases, simulated reviewers and fictional terminology. Regenerate them with `tools/readme_screenshots.py`.*
 
 ## How it works
 
@@ -66,7 +74,7 @@ People often describe distress in idioms such as *moyo unauma* ("my heart hurts"
 
 | Output | What it contains |
 |---|---|
-| Master lexicon | Workshop idioms and newly reviewed expressions, with meanings and context limits |
+| Master lexicon | Workshop idioms and newly reviewed expressions, with meanings and context limits (held privately by the team; see below) |
 | Local concepts | Reviewed, culturally grounded meanings in FarajaMH's own words |
 | SSSOM mapping files | Machine-readable links from local concepts to MFOEM, MFOMD and SNOMED CT, described with Croissant metadata |
 | Terminology gap register | Local meanings that no concept in a vocabulary describes, with the reviewer's reason |
@@ -117,6 +125,8 @@ Each configuration can name several model sets (`model_profiles`). Choose one pe
 
 Data is stored in `work/` (SQLite database and exports), which is not committed.
 
+**The FarajaMH workshop lexicon is not published here.** It is held by the FarajaMH team. The live configuration expects it at `pilot/lexicon/dictionary.json` (built from `outputs/lexicon/FarajaMH_Lexicon_master.xlsx`); without it, use the synthetic dummy lexicon in [`pilot/workshop-dummy/`](pilot/workshop-dummy/), which the offline demo and the tests use.
+
 ## Repository layout
 
 | Folder | Contents |
@@ -125,7 +135,7 @@ Data is stored in `work/` (SQLite database and exports), which is not committed.
 | `tests/` | Automated tests, including browser tests |
 | `tools/` | Scripts for building test data and validation |
 | `pilot/`, `examples/` | Synthetic test cases |
-| `docs/` | Design, workflow and setup documentation, figures and screenshots |
+| `docs/` | Design, workflow and setup documentation, figures and screenshots; `docs/archive/` keeps records of earlier test runs |
 | `evidence/` | Results from earlier synthetic pilot runs |
 
 ## Documentation
